@@ -1,24 +1,20 @@
 import { Mail, CheckCircle, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
-import api from '../../api/client';
+import api from '../../services/api';
 
 export default function NewsletterSignup({ compact = false }) {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
-  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState('idle'); // 'success' | 'error'
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email) return;
-    setStatus('loading');
     try {
-      const { data } = await api.post('/community/newsletter', { email });
+      await api.post('/community/newsletter', { email });
       setStatus('success');
-      setMessage(data.message || 'Subscribed!');
       setEmail('');
-    } catch (err) {
+    } catch {
       setStatus('error');
-      setMessage(err.response?.data?.message || 'Something went wrong. Try again.');
     }
   };
 
@@ -26,7 +22,7 @@ export default function NewsletterSignup({ compact = false }) {
     return (
       <div className="flex items-center gap-2 text-sm text-lime-400">
         <CheckCircle size={16} />
-        {message}
+        Subscribed!
       </div>
     );
   }
@@ -43,15 +39,14 @@ export default function NewsletterSignup({ compact = false }) {
       />
       <button
         type="submit"
-        disabled={status === 'loading'}
-        className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-cyan-400 transition disabled:opacity-50"
+        className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-cyan-400 transition"
       >
-        {status === 'loading' ? '...' : 'Subscribe'}
+        Subscribe
       </button>
       {status === 'error' && (
         <div className="flex items-center gap-1 text-xs text-red-400">
           <AlertCircle size={12} />
-          {message}
+          Something went wrong. Try again.
         </div>
       )}
     </form>

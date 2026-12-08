@@ -1,10 +1,10 @@
-import { Users, Search, MapPin, Calendar, ChevronRight, Mail, UserPlus } from 'lucide-react';
+import { Users, Search, Mail } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useMeta } from '../../hooks/useMeta';
-import api, { apiError, fieldErrors } from '../../services/api';
+import api from '../../services/api';
 
 export default function TeamFinder() {
-  useMeta({ title: 'Team Finder', description: 'KITC HackFest 2025 \u2014 Find teams looking for members.' });
+  useMeta({ title: 'Team Finder', description: 'KITC HackFest 2025 — Find teams looking for members.' });
 
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,8 +18,8 @@ export default function TeamFinder() {
   }, []);
 
   const filtered = teams.filter((t) =>
-    t.name.toLowerCase().includes(search.toLowerCase()) ||
-    t.track.toLowerCase().includes(search.toLowerCase())
+    (t.name || '').toLowerCase().includes(search.toLowerCase()) ||
+    (t.track || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -30,7 +30,7 @@ export default function TeamFinder() {
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Team Finder</h1>
-          <p className="text-sm text-slate-400">Find teams looking for members \u2014 join a team and start building</p>
+          <p className="text-sm text-slate-400">Find teams looking for members</p>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export default function TeamFinder() {
         <div className="mt-8 text-center text-slate-400">Loading teams...</div>
       ) : filtered.length === 0 ? (
         <div className="mt-8 text-center text-slate-400">
-          <p>No teams found. Try a different search or check back later.</p>
+          <p>No teams found.</p>
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -61,11 +61,10 @@ export default function TeamFinder() {
                   <p className="mt-1 text-sm text-cyan-400">{team.track}</p>
                 </div>
                 <span className="rounded-full bg-lime-400/10 px-2.5 py-1 text-xs font-semibold text-lime-400">
-                  {team.member_count}/{team.max_team_size} members
+                  {team.member_count}/{team.max_team_size}
                 </span>
               </div>
               <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
-                <Calendar size={12} />
                 <span>{team.hackathon_name}</span>
               </div>
               <div className="mt-4 flex gap-2">
@@ -75,21 +74,11 @@ export default function TeamFinder() {
                 >
                   <Mail size={12} /> Contact Team
                 </a>
-                <span className="text-xs text-slate-500 self-center">
-                  Invite code: <span className="font-mono text-slate-300">{team.invite_code}</span>
-                </span>
               </div>
             </div>
           ))}
         </div>
       )}
-
-      <div className="mt-8 text-center">
-        <p className="text-sm text-slate-400">
-          Have a team and need more members?{' '}
-          <a href="/register" className="text-cyan-400 hover:underline">Register your team</a> and share your invite code.
-        </p>
-      </div>
     </div>
   );
 }

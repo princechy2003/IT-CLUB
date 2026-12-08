@@ -1,10 +1,10 @@
-import { Users, Search, MapPin, Mail, GraduationCap } from 'lucide-react';
+import { Users, Search, GraduationCap } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import api, { apiError, fieldErrors } from '../../services/api';
 import { useMeta } from '../../hooks/useMeta';
+import api from '../../services/api';
 
 export default function MemberDirectory() {
-  useMeta({ title: 'Member Directory', description: 'KITC \u2014 Member directory of Kasturi IT Club participants.' });
+  useMeta({ title: 'Member Directory', description: 'KITC — Member directory of participants.' });
 
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,16 +17,17 @@ export default function MemberDirectory() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = members.filter((m) =>
-    m.name.toLowerCase().includes(search.toLowerCase()) ||
-    (m.college || '').toLowerCase().includes(search.toLowerCase())
+  const filtered = members.filter(
+    (m) =>
+      (m.name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (m.college || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-400/10 text-lime-400">
-          <Users size={20} />
+          <GraduationCap size={20} />
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Member Directory</h1>
@@ -34,14 +35,14 @@ export default function MemberDirectory() {
         </div>
       </div>
 
-      <div className="mt-6 relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+      <div className="mt-6">
+        <Search size={16} className="mr-2 text-slate-500" />
         <input
           type="text"
           placeholder="Search by name or college..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-lime-500 focus:outline-none"
+          className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-3 px-4 text-sm text-white placeholder-slate-500 focus:border-lime-500 focus:outline-none"
         />
       </div>
 
@@ -52,22 +53,18 @@ export default function MemberDirectory() {
           <p>No members found.</p>
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((member) => (
-            <div key={member.id} className="panel p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-slate-400">
-                  <GraduationCap size={18} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-display font-medium text-white truncate">{member.name}</h3>
-                  <p className="text-xs text-slate-400 truncate">{member.college}</p>
-                </div>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((m) => (
+            <div key={m.id} className="panel p-4 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-slate-400">
+                  <GraduationCap size={14} />
+                </span>
+                <span className="font-medium text-white">{m.name}</span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-                <span>{member.role}</span>
-                <span>Joined {new Date(member.created_at).toLocaleDateString()}</span>
-              </div>
+              {m.college && (
+                <div className="mt-1 text-xs text-slate-400">{m.college}</div>
+              )}
             </div>
           ))}
         </div>

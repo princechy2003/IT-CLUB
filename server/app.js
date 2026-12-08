@@ -69,26 +69,9 @@ app.get('/api/health', (_req, res) =>
       service: 'KITC API',
       env: process.env.NODE_ENV || 'development',
       time: new Date().toISOString(),
+      uptime: Math.round(process.uptime()),
     },
   })
-);
-
-// Uptime and monitoring endpoints
-app.get('/api/monitor', (_req, res) =>
-  res.json({
-    success: true,
-    data: {
-      uptime: process.uptime(),
-      memoryUsage: process.memoryUsage(),
-      timestamp: new Date().toISOString(),
-      status: 'healthy',
-    },
-  })
-);
-
-// Simple analytics ping (privacy-friendly, no cookies, no tracking beyond basic pings)
-app.get('/api/analytics/ping', (_req, res) =>
-  res.json({ success: true, data: { ping: new Date().toISOString() } })
 );
 
 app.use('/api/auth', authRoutes);

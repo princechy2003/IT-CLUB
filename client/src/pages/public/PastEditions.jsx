@@ -1,47 +1,21 @@
-import { Trophy, Calendar, Users, Star, Award, Medal } from 'lucide-react';
+import { Trophy, Medal } from 'lucide-react';
 import { useMeta } from '../../hooks/useMeta';
 
 const editions = [
-  {
-    year: '2024',
-    theme: 'AI for Social Good',
-    winner: 'Team NeuralNepal',
-    runnerUp: 'Team CodeCraft',
-    participants: 120,
-    teams: 32,
-    projects: 28,
-    highlights: [
-      'First international participation (2 teams from India)',
-      'Winner built AI-assisted disaster response platform',
-      'Guest judge panel of 5 industry leaders',
-    ],
-  },
-  {
-    year: '2023',
-    theme: 'Sustainable Tech',
-    winner: 'Team EcoByte',
-    runnerUp: 'Team GreenHack',
-    participants: 95,
-    teams: 26,
-    projects: 22,
-    highlights: [
-      'First ever KITC HackFest',
-      'Winner created IoT-based smart irrigation system',
-      'Local government partnership announced',
-    ],
-  },
+  { year: '2024', theme: 'AI for Social Good', winner: 'Team NeuralNepal', runnerUp: 'Team CodeCraft', participants: 120, teams: 32 },
+  { year: '2023', theme: 'Sustainable Tech', winner: 'Team EcoByte', runnerUp: 'Team GreenHack', participants: 95, teams: 26 },
 ];
 
 const hallOfFame = [
-  { year: '2024', place: '1st', team: 'Team NeuralNepal', project: 'AI Disaster Response', members: 'Asha, Roshan, Pratik' },
-  { year: '2024', place: '2nd', team: 'Team CodeCraft', project: 'EduTech Platform', members: 'Sita, Bijay, Laxmi' },
-  { year: '2024', place: '3rd', team: 'Team Innovators', project: 'Health Tracker', members: 'Ramesh, Gita, Santosh' },
-  { year: '2023', place: '1st', team: 'Team EcoByte', project: 'Smart Irrigation IoT', members: 'Bibek, Anjana, Sujan' },
-  { year: '2023', place: '2nd', team: 'Team GreenHack', project: 'Waste Management App', members: 'Pooja, Alok, Mina' },
+  { year: '2024', place: '1st', team: 'Team NeuralNepal', project: 'AI Disaster Response' },
+  { year: '2024', place: '2nd', team: 'Team CodeCraft', project: 'EduTech Platform' },
+  { year: '2024', place: '3rd', team: 'Team Innovators', project: 'Health Tracker' },
+  { year: '2023', place: '1st', team: 'Team EcoByte', project: 'Smart Irrigation IoT' },
+  { year: '2023', place: '2nd', team: 'Team GreenHack', project: 'Waste Management App' },
 ];
 
 export default function PastEditions() {
-  useMeta({ title: 'Past Editions', description: 'KITC HackFest \u2014 Hall of Fame and past edition winners.' });
+  useMeta({ title: 'Past Editions', description: 'KITC HackFest — Hall of Fame and past edition winners.' });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -50,8 +24,8 @@ export default function PastEditions() {
           <Trophy size={20} />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Past Editions &amp; Hall of Fame</h1>
-          <p className="text-sm text-slate-400">Kasturi IT Club \u2014 HackFest</p>
+          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Past Editions & Hall of Fame</h1>
+          <p className="text-sm text-slate-400">Kasturi IT Club — HackFest</p>
         </div>
       </div>
 
@@ -66,23 +40,17 @@ export default function PastEditions() {
                   <p className="text-sm text-amber-400">{e.theme}</p>
                 </div>
                 <div className="text-right text-xs text-slate-400">
-                  <p>{e.participants} participants</p>
-                  <p>{e.teams} teams \u2022 {e.projects} projects</p>
+                  <p>{e.participants} participants • {e.teams} teams</p>
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <Award size={16} className="text-amber-400" />
+                <Trophy size={16} className="text-amber-400" />
                 <span className="text-sm text-white">Winner: <strong>{e.winner}</strong></span>
               </div>
               <div className="flex items-center gap-2">
                 <Medal size={16} className="text-slate-400" />
                 <span className="text-sm text-slate-400">Runner-up: {e.runnerUp}</span>
               </div>
-              <ul className="mt-3 list-disc list-inside text-xs text-slate-400 space-y-1">
-                {e.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
             </div>
           ))}
         </div>
@@ -98,21 +66,15 @@ export default function PastEditions() {
                 <th className="py-2 pr-4">Place</th>
                 <th className="py-2 pr-4">Team</th>
                 <th className="py-2 pr-4">Project</th>
-                <th className="py-2 pr-4">Members</th>
               </tr>
             </thead>
             <tbody>
               {hallOfFame.map((h, i) => (
                 <tr key={i} className="border-b border-white/5 text-white">
                   <td className="py-2 pr-4">{h.year}</td>
-                  <td className="py-2 pr-4">
-                    <span className={h.place === '1st' ? 'text-amber-400' : h.place === '2nd' ? 'text-slate-300' : 'text-slate-500'}>
-                      {h.place}
-                    </span>
-                  </td>
+                  <td className="py-2 pr-4">{h.place}</td>
                   <td className="py-2 pr-4">{h.team}</td>
                   <td className="py-2 pr-4 text-slate-400">{h.project}</td>
-                  <td className="py-2 pr-4 text-slate-400">{h.members}</td>
                 </tr>
               ))}
             </tbody>

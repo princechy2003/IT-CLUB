@@ -1,49 +1,25 @@
-import { Shield, Scale, Users, Calendar, FileText, FolderDownload, History } from 'lucide-react';
+import { Scale, Users, Calendar, FileText } from 'lucide-react';
 import { useMeta } from '../../hooks/useMeta';
 
 const rules = [
-  {
-    id: 1,
-    title: 'Eligibility',
-    body: 'All students currently enrolled at Kasturiba college or partner institutions are eligible. Participants must be at least 18 years old. Teams can have 2\u20134 members from mixed colleges.',
-  },
-  {
-    id: 2,
-    title: 'Originality',
-    body: 'All submissions must be original work created during the hackathon. Plagiarism or use of pre-built code not clearly attributed must be disclosed. Prizes may be revoked for undisclosed third-party code.',
-  },
-  {
-    id: 3,
-    title: 'Timeline',
-    body: 'Projects must be developed between the official kickoff and submission deadline. No work submitted before the kickoff will be judged. The submission deadline is strictly enforced (3 hrs before the ceremony).',
-  },
-  {
-    id: 4,
-    title: 'Presentation',
-    body: 'All teams must present their project via a 5-minute demo and a submitted deck. Attendance at the demo session is mandatory for award eligibility.',
-  },
-  {
-    id: 5,
-    title: 'Code of Conduct',
-    body: 'All participants must adhere to the KITC Code of Conduct. Violations may result in disqualification and/or penalties as determined by the judging panel.',
-  },
-  {
-    id: 6,
-    title: 'Hardware/Software',
-    body: 'Teams may use any language, framework, or library. Pre\u2011existing templates and starter kits are allowed if substantially modified. No external APIs or services may be used without faculty/judge approval.',
-  },
+  { id: 1, title: 'Eligibility', body: 'Students enrolled at Kasturi College or partner institutions. Teams of 2–4 members from mixed colleges.' },
+  { id: 2, title: 'Originality', body: 'All submissions must be original work created during the hackathon. Plagiarism or undisclosed third-party code is grounds for disqualification.' },
+  { id: 3, title: 'Timeline', body: 'Projects must be developed between kickoff and submission deadline. No work before kickoff. Submission deadline strictly enforced.' },
+  { id: 4, title: 'Presentation', body: 'All teams must present via 5-minute demo and submitted deck. Demo attendance mandatory for award eligibility.' },
+  { id: 5, title: 'Code of Conduct', body: 'All participants must adhere to the KITC Code of Conduct. Violations may result in disqualification.' },
+  { id: 6, title: 'Hardware/Software', body: 'Any language, framework, or library. Pre-existing templates allowed if substantially modified. No external APIs without approval.' },
 ];
 
-const rubricCriteria = [
-  { title: 'Innovation', weight: '30%', description: 'Novelty of idea, creative problem-solving, unique approach.' },
-  { title: 'Technical', weight: '25%', description: 'Code quality, architecture, use of appropriate tech, scalability.' },
-  { title: 'Design', weight: '20%', description: 'UI/UX, visual polish, accessibility, user experience.' },
-  { title: 'Impact', weight: '15%', description: 'How the project solves the problem, real-world applicability, benefit to community.' },
-  { title: 'Presentation', weight: '10%', description: 'Clarity of demo, deck quality, effective communication of vision.' },
+const rubric = [
+  { title: 'Innovation', weight: '30%', desc: 'Novelty of idea, creative problem-solving, unique approach.' },
+  { title: 'Technical', weight: '25%', desc: 'Code quality, architecture, appropriate tech, scalability.' },
+  { title: 'Design', weight: '20%', desc: 'UI/UX, visual polish, accessibility, user experience.' },
+  { title: 'Impact', weight: '15%', desc: 'Real-world applicability, benefit to community.' },
+  { title: 'Presentation', weight: '10%', desc: 'Clarity of demo, deck quality, effective communication.' },
 ];
 
 export default function RulesRubric() {
-  useMeta({ title: 'Rules & Rubric', description: 'KITC HackFest 2025 \u2014 Official rules and judging rubric.' });
+  useMeta({ title: 'Rules & Rubric', description: 'KITC HackFest 2025 — Official rules and judging rubric.' });
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -52,8 +28,8 @@ export default function RulesRubric() {
           <Scale size={20} />
         </div>
         <div>
-          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Rules &amp; Judging Rubric</h1>
-          <p className="text-sm text-slate-400">Kasturi IT Club \u2014 HackFest 2025</p>
+          <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Rules & Judging Rubric</h1>
+          <p className="text-sm text-slate-400">Kasturi IT Club — HackFest 2025</p>
         </div>
       </div>
 
@@ -76,17 +52,15 @@ export default function RulesRubric() {
 
       <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-white mb-4">Judging Rubric</h2>
-        <p className="mb-4 text-sm leading-relaxed text-slate-400">
-          Projects will be evaluated by our panel of judges across five criteria. Each criterion
-          carries the weight shown and scores will be averaged across all judges.
+        <p className="mb-4 text-sm text-slate-400">
+          Projects evaluated across five criteria. Median score per criterion averaged across judges. Weighted total determines final ranking.
         </p>
-
         <div className="space-y-3">
-          {rubricCriteria.map((c) => (
-            <div key={c.title} className="panel p-4 flex items-start gap-3">
+          {rubric.map((c) => (
+            <div key={c.title} className="panel p-4 flex items-center gap-3">
               <div className="flex-1">
                 <h3 className="font-display font-medium text-white">{c.title}</h3>
-                <p className="mt-1 text-xs text-slate-400">{c.description}</p>
+                <p className="mt-1 text-xs text-slate-400">{c.desc}</p>
               </div>
               <div className="text-right">
                 <p className="font-display font-bold text-cyan-400">{c.weight}</p>
@@ -97,30 +71,12 @@ export default function RulesRubric() {
       </section>
 
       <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold text-white mb-4">How Judging Works</h2>
-        <ol className="list-decimal list-inside space-y-2 text-sm leading-relaxed text-slate-400">
-          <li>Each judge independently scores every project on each criterion (0\u201310).</li>
-          <li>The median score per criterion per project is calculated across all judges.</li>
-          <li>The weighted total (using the weights above) determines the final ranking.</li>
-          <li>In case of a tie, the project with the higher Innovation score wins.</li>
-        </ol>
-      </section>
-
-      <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-white mb-4">Submission Guidelines</h2>
         <ul className="list-disc list-inside space-y-2 text-sm text-slate-400">
-          <li>
-            All code must be in a public or private GitHub repo (share the link at submission).
-          </li>
-          <li>
-            A deployed demo URL is optional but encouraged. No production APIs without approval.
-          </li>
-          <li>
-            The slide deck (PDF, max 5 slides) must be uploaded to the submission form by the deadline.
-          </li>
-          <li>
-            Teams must be present for the live demo session; absence disqualifies from awards.
-          </li>
+          <li>Code in public/private GitHub repo (share link at submission)</li>
+          <li>Deployed demo URL optional but encouraged</li>
+          <li>Slide deck (PDF, max 5 slides) uploaded by deadline</li>
+          <li>Teams must be present for live demo session</li>
         </ul>
       </section>
     </div>
