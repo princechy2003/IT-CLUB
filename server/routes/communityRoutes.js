@@ -17,4 +17,7 @@ router.get('/team-finder', optionalAuth, ctrl.teamFinder);
 router.get('/members', ctrl.memberDirectory);
 router.post('/newsletter', newsletterLimiter, ctrl.newsletterSignup);
 
+router.get('/admin/subscribers', ctrl.listSubscribers);
+router.get('/admin/export', ctrl.exportSubscribers);
+
 export default router;

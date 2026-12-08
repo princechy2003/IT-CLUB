@@ -1,5 +1,6 @@
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { query } from '../config/db.js';
+import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
 
 export const teamFinder = asyncHandler(async (_req, res) => {
   const teams = await query(`
@@ -35,20 +36,27 @@ export const newsletterSignup = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('A valid email is required');
   }
 
-  // Check if already subscribed
-  const existing = await query(
-    'SELECT id FROM newsletter_subscribers WHERE email = ?',
-    [email]
-  );
-  if (existing.length > 0) {
+  const existing = await NewsletterSubscriber.findByEmail(email);
+  if (existing) {
     return res.status(200).json({ success: true, message: 'Already subscribed' });
   }
 
-  // Insert into database
-  await query(
-    'INSERT INTO newsletter_subscribers (email) VALUES (?)',
-    [email]
-  );
-
+  await NewsletterSubscriber.create(email);
   res.status(201).json({ success: true, message: 'Subscribed successfully' });
+});
+
+export const listSubscribers = asyncHandler(async (_req, res) => {
+  const subscribers = await NewsletterSubscriber.findAll();
+  res.json({ success: true, data: { subscribers, total: subscribers.length } });
+});
+
+export const exportSubscribers = asyncHandler(async (_req, res) => {
+  const subscribers = await NewsletterSubscriber.findAll();
+  const lines = ['email,subscribed_at'];
+  for (const s of subscribers) {
+    lines.push(`${s.email},${s.subscribed_at}`);
+  }
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="newsletter_subscribers.csv"');
+  res.send(lines.join('\n'));
 });
