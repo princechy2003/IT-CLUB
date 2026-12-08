@@ -27,6 +27,7 @@ export const updateProfileSchema = z.object({
   phone: trimmed(30).optional(),
   college: trimmed(160).optional(),
   avatar_url: trimmed(500).optional(),
+  opt_in_directory: z.boolean().optional(),
 });
 
 export const changePasswordSchema = z.object({

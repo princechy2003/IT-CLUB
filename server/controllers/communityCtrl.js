@@ -22,7 +22,7 @@ export const memberDirectory = asyncHandler(async (_req, res) => {
   const members = await query(`
     SELECT id, name, college, role, created_at
     FROM users
-    WHERE is_active = true AND role = 'participant'
+    WHERE is_active = true AND role = 'participant' AND opt_in_directory = 1
     ORDER BY created_at DESC
     LIMIT 100
   `);

@@ -25,6 +25,7 @@ const publicUser = (user) => ({
   phone: user.phone,
   college: user.college,
   avatar_url: user.avatar_url,
+  opt_in_directory: user.opt_in_directory,
   created_at: user.created_at,
 });
 

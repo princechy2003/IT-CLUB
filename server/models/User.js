@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { query, queryOne } from '../config/db.js';
 
 const PUBLIC_FIELDS =
-  'id, name, email, role, phone, college, avatar_url, email_verified, is_active, created_at, updated_at';
+  'id, name, email, role, phone, college, avatar_url, email_verified, is_active, opt_in_directory, created_at, updated_at';
 
 export const shape = (row) => {
   if (!row) return null;
@@ -11,6 +11,7 @@ export const shape = (row) => {
     id: Number(row.id),
     email_verified: Boolean(row.email_verified),
     is_active: Boolean(row.is_active),
+    opt_in_directory: Boolean(row.opt_in_directory),
   };
 };
 
@@ -48,13 +49,13 @@ const User = {
   },
 
   async update(id, data) {
-    const allowed = ['name', 'phone', 'college', 'avatar_url', 'email_verified', 'is_active', 'role'];
+    const allowed = ['name', 'phone', 'college', 'avatar_url', 'email_verified', 'is_active', 'role', 'opt_in_directory'];
     const sets = [];
     const params = [];
     for (const key of allowed) {
       if (data[key] === undefined) continue;
       sets.push(`\`${key}\` = ?`);
-      if (key === 'email_verified' || key === 'is_active') params.push(data[key] ? 1 : 0);
+      if (key === 'email_verified' || key === 'is_active' || key === 'opt_in_directory') params.push(data[key] ? 1 : 0);
       else params.push(data[key]);
     }
     if (!sets.length) return User.findById(id);

@@ -1,19 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarClock, CheckCircle2, Clock, FileText, Plus, Upload, Users } from 'lucide-react';
+import { ArrowRight, CalendarClock, CheckCircle2, Clock, FileText, Plus, Upload, Users, Eye, EyeOff } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { EmptyState, PageLoader } from '../../components/ui/Feedback';
 import submissionApi from '../../services/teamApi';
 import { apiError } from '../../services/api';
 import { formatDateTime } from '../../utils/formatters';
+import cn from '../../utils/cn';
 import useAuth from '../../hooks/useAuth';
+import authApi from '../../services/authApi';
 
 const statusTone = { pending: 'amber', approved: 'lime', rejected: 'red', disqualified: 'red' };
 
 export default function ParticipantDashboard() {
   const { user } = useAuth();
   const [state, setState] = useState({ data: null, loading: true, error: null });
+  const [optIn, setOptIn] = useState(user?.opt_in_directory ?? false);
+  const [savingOptIn, setSavingOptIn] = useState(false);
+
+  const handleOptInToggle = async () => {
+    setSavingOptIn(true);
+    try {
+      await authApi.updateProfile({ opt_in_directory: !optIn });
+      setOptIn((prev) => !prev);
+    } catch {
+      // ignore
+    } finally {
+      setSavingOptIn(false);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -48,11 +64,39 @@ export default function ParticipantDashboard() {
             </Button>
           )}
         </div>
-      </div>
+              </div>
 
       {state.error && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{state.error}</div>
       )}
+
+      <div className="panel p-5 mt-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-sm text-slate-400">Member directory visibility</p>
+          <p className="text-xs text-slate-500">{optIn ? 'Visible in directory' : 'Hidden from directory'}</p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            disabled={savingOptIn}
+            onClick={handleOptInToggle}
+            className={cn(
+              'flex-1 rounded-lg border-2',
+              optIn
+                ? 'border-lime-400 bg-lime-400/5 text-lime-300'
+                : 'border-slate-500 bg-slate-500/10 text-slate-400',
+              savingOptIn && 'opacity-50 cursor-not-allowed'
+            )}
+          >
+            {savingOptIn
+              ? <><Clock size={14} className="mt-0.5" /> Processing</>
+              : optIn
+              ? <><Eye size={14} className="mt-0.5" /> Visible</>
+              : <><EyeOff size={14} className="mt-0.5" /> Hidden</>
+            }
+          </button>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="panel p-5">
