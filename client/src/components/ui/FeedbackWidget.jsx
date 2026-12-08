@@ -1,33 +1,32 @@
-import { Star, ThumbsUp, ThumbsDown, Mail, CheckCircle, AlertCircle } from 'lucide-react';
+import { Star, CheckCircle } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 
 export default function FeedbackWidget({ trigger = false }) {
   const [show, setShow] = useState(false);
-  const [phase, setPhase] = useState('thumbs'); // 'thanks'
+  const [thanks, setThanks] = useState(false);
   const [q1, setQ1] = useState('');
   const [q2, setQ2] = useState('');
-  const navigate = useNavigate();
 
   const handleSubmit = async () => {
     if (!q1 || !q2) return alert('Please answer both questions');
     try {
       await api.post('/content/feedback', { q1, q2 });
-      setPhase('thanks');
-      setTimeout(() => setShow(false), 2000);
     } catch (e) {
       alert('Feedback submitted (offline mode)');
-      setPhase('thanks');
-      setTimeout(() => setShow(false), 2000);
     }
+    setThanks(true);
+    setTimeout(() => {
+      setShow(false);
+      setThanks(false);
+      setQ1('');
+      setQ2('');
+    }, 2000);
   };
-
-  if (!trigger && !show) return null;
 
   return (
     <div className="fixed top-6 right-6 z-50 max-w-sm">
-      {show && phase !== 'thanks' ? (
+      {show && !thanks ? (
         <div className="panel p-5 rounded-xl border border-white/10 bg-slate-900/80 backdrop-blur-sm shadow-lg">
           <h3 className="font-display font-semibold text-white">Help Us Improve</h3>
           <p className="text-sm text-slate-400">We'd love your feedback on KITC HackFest</p>
@@ -56,8 +55,8 @@ export default function FeedbackWidget({ trigger = false }) {
               rows={2}
               onChange={(e) => setQ2(e.target.value)}
               className="w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-white resize-none focus:outline-none focus:border-cyan-500"
-              placeholder="Share your thoughts...">
-              </textarea>
+              placeholder="Share your thoughts..."
+            />
           </div>
 
           <div className="mt-4 flex gap-2">
@@ -75,7 +74,7 @@ export default function FeedbackWidget({ trigger = false }) {
             </button>
           </div>
         </div>
-      ) : show && phase === 'thanks' ? (
+      ) : show && thanks ? (
         <div className="panel p-5 rounded-xl border border-white/10 bg-slate-900/80 backdrop-blur-sm shadow-lg text-center">
           <CheckCircle size={32} className="text-lime-400 mb-3" />
           <h3 className="font-display font-semibold text-white">Thanks!</h3>
