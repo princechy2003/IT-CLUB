@@ -13,6 +13,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -213,7 +214,7 @@ export default function Navbar() {
               >
                 <Search size={15} /> Search the site
               </button>
-              {NAV_LINKS.map((link) => (
+              {NAV_LINKS.filter((l) => !l.group).map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
@@ -228,6 +229,35 @@ export default function Navbar() {
                   {link.label}
                 </NavLink>
               ))}
+
+              {/* Collapsible More section for grouped pages */}
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400"
+              >
+                <span>More</span>
+                <ChevronDown size={14} className={cn('transition-transform', moreOpen && 'rotate-180')} />
+              </button>
+              {moreOpen && (
+                <div className="flex flex-col gap-1 pl-3">
+                  {NAV_LINKS.filter((l) => l.group).map((link) => (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      end={link.to === '/'}
+                      className={({ isActive }) =>
+                        cn(
+                          'rounded-lg px-3 py-2.5 text-sm font-medium',
+                          isActive ? 'bg-white/[0.07] text-white' : 'text-slate-400'
+                        )
+                      }
+                    >
+                      {link.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
               <div className="mt-3 flex flex-col gap-2">
                 {isAuthenticated ? (
                   <>
