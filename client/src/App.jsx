@@ -20,6 +20,12 @@ import Login from './pages/public/Login';
 import Signup from './pages/public/Signup';
 import NotFound from './pages/public/NotFound';
 import Certificate from './pages/public/Certificate';
+import CodeOfConduct from './pages/public/CodeOfConduct';
+import RulesRubric from './pages/public/RulesRubric';
+import SponsorPackages from './pages/public/SponsorPackages';
+import PastEditions from './pages/public/PastEditions';
+import TeamFinder from './pages/public/TeamFinder';
+import MemberDirectory from './pages/public/MemberDirectory';
 
 import ParticipantDashboard from './pages/participant/Dashboard';
 import MyTeam from './pages/participant/MyTeam';
@@ -63,6 +69,12 @@ export default function App() {
           <Route path="register" element={<Register />} />
           <Route path="leaderboard" element={<Leaderboard />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="code-of-conduct" element={<CodeOfConduct />} />
+          <Route path="rules-rubric" element={<RulesRubric />} />
+          <Route path="sponsor-packages" element={<SponsorPackages />} />
+          <Route path="past-editions" element={<PastEditions />} />
+          <Route path="team-finder" element={<TeamFinder />} />
+          <Route path="member-directory" element={<MemberDirectory />} />
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
           <Route path="*" element={<NotFound />} />

@@ -43,6 +43,13 @@ export const deleteAnnouncement = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Announcement deleted' });
 });
 
+export const submitFeedback = asyncHandler(async (req, res) => {
+  const { q1, q2, timestamp } = req.body;
+  // Log feedback to console for now (can be stored in DB later)
+  console.log('[feedback]', JSON.stringify({ q1, q2, timestamp }, null, 2));
+  res.status(201).json({ success: true, message: 'Feedback received' });
+});
+
 export const submitContact = asyncHandler(async (req, res) => {
   const contact = await Contact.create(req.body);
 

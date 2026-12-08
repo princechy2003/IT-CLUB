@@ -19,6 +19,7 @@ const contactLimiter = rateLimit({
 router.get('/settings', ctrl.getSettings);
 router.get('/announcements', optionalAuth, ctrl.listAnnouncements);
 router.post('/contact', contactLimiter, validate(contactSchema), ctrl.submitContact);
+router.post('/feedback', ctrl.submitFeedback);
 
 // Staff-only content management entry points (kept here so both admin and
 // judge-facing clients can load announcement drafts).

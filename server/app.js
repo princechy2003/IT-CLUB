@@ -15,6 +15,7 @@ import submissionRoutes from './routes/submissionRoutes.js';
 import judgeRoutes from './routes/judgeRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
+import communityRoutes from './routes/communityRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -72,6 +73,24 @@ app.get('/api/health', (_req, res) =>
   })
 );
 
+// Uptime and monitoring endpoints
+app.get('/api/monitor', (_req, res) =>
+  res.json({
+    success: true,
+    data: {
+      uptime: process.uptime(),
+      memoryUsage: process.memoryUsage(),
+      timestamp: new Date().toISOString(),
+      status: 'healthy',
+    },
+  })
+);
+
+// Simple analytics ping (privacy-friendly, no cookies, no tracking beyond basic pings)
+app.get('/api/analytics/ping', (_req, res) =>
+  res.json({ success: true, data: { ping: new Date().toISOString() } })
+);
+
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/hackathons', hackRoutes);
@@ -80,6 +99,7 @@ app.use('/api/submissions', submissionRoutes);
 app.use('/api/judges', judgeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/content', contentRoutes);
+app.use('/api/community', communityRoutes);
 
 // Single-process deployment: serve the built React app from the same origin as
 // the API (production builds only — in development Vite serves the client).
