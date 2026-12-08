@@ -3,14 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  Award,
   CalendarDays,
   Code2,
   CornerDownLeft,
+  DollarSign,
   Home as HomeIcon,
   Info,
   LayoutDashboard,
   Mail,
+  Scale,
   Search,
+  Shield,
   Sparkles,
   Trophy,
   UserPlus,
@@ -29,6 +33,12 @@ const PAGE_ICONS = {
   '/projects': Code2,
   '/leaderboard': Users,
   '/contact': Mail,
+  '/code-of-conduct': Shield,
+  '/rules-rubric': Scale,
+  '/sponsor-packages': DollarSign,
+  '/past-editions': Award,
+  '/team-finder': UserPlus,
+  '/member-directory': Users,
 };
 
 /**

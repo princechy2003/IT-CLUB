@@ -19,6 +19,7 @@ const TABLES = [
   'hackathons',
   'settings',
   'users',
+  'newsletter_subscribers',
 ];
 
 const run = async () => {

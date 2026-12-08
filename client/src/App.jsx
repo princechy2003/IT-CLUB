@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import FeedbackWidget from './components/ui/FeedbackWidget';
 import PublicLayout from './components/layout/PublicLayout';
 import DashboardShell from './components/layout/DashboardShell';
 import ProtectedRoute from './components/layout/ProtectedRoute';
@@ -53,6 +54,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <CommandPalette />
+      <FeedbackWidget />
       <Routes>
         {/* Standalone print page — no site chrome, so PDFs stay clean. */}
         <Route path="certificate/:code" element={<Certificate />} />

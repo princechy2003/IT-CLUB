@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, X, BookOpen, Users } from 'lucide-react';
 import Logo from './Logo';
 import Button from '../ui/Button';
 import Avatar from '../ui/Avatar';
@@ -50,7 +50,7 @@ export default function Navbar() {
         <Logo />
 
         <nav className="hidden items-center gap-0.5 xl:flex">
-          {NAV_LINKS.map((link) => (
+          {NAV_LINKS.filter((l) => !l.group).map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
@@ -65,6 +65,42 @@ export default function Navbar() {
               {link.label}
             </NavLink>
           ))}
+
+          {/* Resources dropdown */}
+          <div className="relative group">
+            <button
+              type="button"
+              className="flex items-center gap-1 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
+            >
+              Resources
+              <ChevronDown size={14} />
+            </button>
+            <div className="absolute left-0 top-full mt-1 hidden w-48 overflow-hidden rounded-xl border border-white/10 bg-ink-800 p-1.5 shadow-2xl group-hover:block">
+              {NAV_LINKS.filter((l) => l.group === 'Resources').map((link) => (
+                <Link key={link.to} to={link.to} className="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/[0.06] hover:text-white">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Community dropdown */}
+          <div className="relative group">
+            <button
+              type="button"
+              className="flex items-center gap-1 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
+            >
+              Community
+              <ChevronDown size={14} />
+            </button>
+            <div className="absolute left-0 top-full mt-1 hidden w-48 overflow-hidden rounded-xl border border-white/10 bg-ink-800 p-1.5 shadow-2xl group-hover:block">
+              {NAV_LINKS.filter((l) => l.group === 'Community').map((link) => (
+                <Link key={link.to} to={link.to} className="block rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/[0.06] hover:text-white">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </nav>
 
         <div className="hidden items-center gap-2.5 xl:flex">

@@ -35,6 +35,20 @@ export const newsletterSignup = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('A valid email is required');
   }
 
-  console.log('[newsletter] signup:', email);
+  // Check if already subscribed
+  const existing = await query(
+    'SELECT id FROM newsletter_subscribers WHERE email = ?',
+    [email]
+  );
+  if (existing.length > 0) {
+    return res.status(200).json({ success: true, message: 'Already subscribed' });
+  }
+
+  // Insert into database
+  await query(
+    'INSERT INTO newsletter_subscribers (email) VALUES (?)',
+    [email]
+  );
+
   res.status(201).json({ success: true, message: 'Subscribed successfully' });
 });

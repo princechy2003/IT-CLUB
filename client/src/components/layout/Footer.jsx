@@ -3,12 +3,13 @@ import { Github, Instagram, Facebook, Linkedin, Mail, MapPin, Phone, Youtube } f
 import Logo from './Logo';
 import useHackathon from '../../hooks/useHackathon';
 import { NAV_LINKS } from '../../utils/constants';
+import NewsletterSignup from '../ui/NewsletterSignup';
 
 const socialIcons = { github: Github, instagram: Instagram, facebook: Facebook, linkedin: Linkedin, youtube: Youtube };
 
 // The footer repeats only the pages the navbar does not cover elsewhere in the
 // footer: home is the logo link, leaderboard lives under "Get involved".
-const FOOTER_EXPLORE = ['/about', '/team', '/programs', '/hackfest', '/projects', '/contact'];
+const FOOTER_EXPLORE = ['/about', '/team', '/programs', '/hackfest', '/projects', '/contact', '/code-of-conduct', '/rules-rubric'];
 
 export default function Footer() {
   const { settings, clubName, tagline } = useHackathon();
@@ -40,6 +41,10 @@ export default function Footer() {
                 </a>
               );
             })}
+          </div>
+          <div className="mt-5">
+            <p className="mb-2 text-xs text-slate-500">Stay updated</p>
+            <NewsletterSignup compact />
           </div>
         </div>
 
@@ -77,6 +82,16 @@ export default function Footer() {
             <li>
               <Link to="/leaderboard" className="text-slate-500 transition hover:text-brand-200">
                 Live leaderboard
+              </Link>
+            </li>
+            <li>
+              <Link to="/team-finder" className="text-slate-500 transition hover:text-brand-200">
+                Team finder
+              </Link>
+            </li>
+            <li>
+              <Link to="/member-directory" className="text-slate-500 transition hover:text-brand-200">
+                Member directory
               </Link>
             </li>
             <li>

@@ -85,6 +85,12 @@ export const NAV_LINKS = [
   { to: '/projects', label: 'Projects' },
   { to: '/leaderboard', label: 'Leaderboard' },
   { to: '/contact', label: 'Contact' },
+  { to: '/code-of-conduct', label: 'Code of Conduct', group: 'Resources' },
+  { to: '/rules-rubric', label: 'Rules & Rubric', group: 'Resources' },
+  { to: '/sponsor-packages', label: 'Sponsor Packages', group: 'Resources' },
+  { to: '/past-editions', label: 'Past Editions', group: 'Resources' },
+  { to: '/team-finder', label: 'Team Finder', group: 'Community' },
+  { to: '/member-directory', label: 'Member Directory', group: 'Community' },
 ];
 
 export const ADMIN_NAV = [
