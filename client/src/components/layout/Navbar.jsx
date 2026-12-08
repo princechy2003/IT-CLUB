@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, X, BookOpen, Users } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
 import Logo from './Logo';
 import Button from '../ui/Button';
 import Avatar from '../ui/Avatar';
@@ -21,6 +21,7 @@ export default function Navbar() {
   useEffect(() => {
     setOpen(false);
     setMenuOpen(false);
+    setMoreOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import { Star, CheckCircle } from 'lucide-react';
 import { useState } from 'react';
 import api from '../../services/api';
 
-export default function FeedbackWidget({ trigger = false }) {
+export default function FeedbackWidget() {
   const [show, setShow] = useState(false);
   const [thanks, setThanks] = useState(false);
   const [q1, setQ1] = useState('');
