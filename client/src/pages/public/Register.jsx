@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMeta } from '../../hooks/useMeta';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, KeyRound, Lock, Users } from 'lucide-react';
 import TeamForm from '../../components/hackathon/TeamForm';
@@ -15,6 +16,7 @@ import { apiError, fieldErrors } from '../../services/api';
 import { formatDateTime } from '../../utils/formatters';
 
 export default function Register() {
+  useMeta();
   const { hackathon, loading } = useHackathon();
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();

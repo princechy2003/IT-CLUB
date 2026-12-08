@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMeta } from '../../hooks/useMeta';
 import {
   ArrowUpRight,
   CalendarDays,
@@ -23,6 +24,7 @@ import hackApi from '../../services/hackApi';
 import { formatDateRange, formatDateTime } from '../../utils/formatters';
 
 export default function Hackfest() {
+  useMeta();
   const { hackathon, stats, loading } = useHackathon();
   const [announcements, setAnnouncements] = useState([]);
 

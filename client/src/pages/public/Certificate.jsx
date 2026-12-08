@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMeta } from '../../hooks/useMeta';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
 import Button from '../../components/ui/Button';
@@ -7,6 +8,7 @@ import teamApi from '../../services/teamApi';
 import { formatDate } from '../../utils/formatters';
 
 export default function Certificate() {
+  useMeta();
   const { code } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);

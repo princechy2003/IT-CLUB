@@ -217,6 +217,15 @@ export const replyContactSchema = z.object({
   reply_message: z.string().trim().min(2, 'Reply message is required').max(5000),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'Reset token is required'),
+  newPassword: passwordSchema,
+});
+
 export const settingSchema = z.object({
   club_name: trimmed(160).optional(),
   tagline: trimmed(200).optional(),

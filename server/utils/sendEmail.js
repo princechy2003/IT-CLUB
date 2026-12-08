@@ -10,17 +10,17 @@ const layout = (title, bodyHtml, cta) => `
       <div style="padding:28px;color:#d7d7e6;font-size:14px;line-height:1.65">
         <h1 style="color:#fff;font-size:20px;margin:0 0 16px">${title}</h1>
         ${bodyHtml}
-        ${
-          cta
-            ? `<a href="${cta.url}" style="display:inline-block;margin-top:20px;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600">${cta.label}</a>`
-            : ''
+        ${cta
+          ? `<a href="${cta.url}" style="display:inline-block;margin-top:20px;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600">${cta.label}</a>`
+          : ''
         }
       </div>
       <div style="padding:18px 28px;border-top:1px solid #26263a;color:#6f6f8a;font-size:11px">
         KITC — Kasturi IT Club · Kasturi College, Itahari, Nepal · Code. Create. Conquer.
       </div>
     </div>
-  </div>`;
+  </div>
+`;
 
 export const sendEmail = async ({ to, subject, html, text }) => {
   const transporter = getTransporter();
@@ -35,7 +35,7 @@ export const sendEmail = async ({ to, subject, html, text }) => {
     to,
     subject,
     html,
-    text: text || html?.replace(/<[^>]+>/g, ' '),
+    text,
   });
 };
 
@@ -49,6 +49,28 @@ export const sendWelcomeEmail = (user) =>
        <p style="color:#8b8ba7">Tagline of the club: <strong style="color:#a78bfa">Code. Create. Conquer.</strong></p>`,
       { url: `${process.env.CLIENT_URL || 'http://localhost:5173'}/hackfest`, label: 'Explore KITC Hackfest' }
     ),
+  });
+
+export const sendResetPasswordEmail = (user, resetUrl) =>
+  sendEmail({
+    to: user.email,
+    subject: 'Reset your password — KITC Hackfest',
+    html: layout(
+      'Reset your password',
+      `<p>Hi ${user.name.split(' ')[0]},</p>
+       <p>We received a request to reset the password for your KITC account.</p>
+       <p>Click the button below to choose a new password.</p>
+       <a href="${resetUrl}" style="display:inline-block;margin-top:20px;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600">Reset my password</a>
+       <p style="color:#8b8ba7;margin-top:20px;">If you didn't request this, please ignore this email or contact <a href="mailto:kitc@kasturicollege.com">the club organisers</a>.</p>`,
+      {}
+    ),
+    text: `Hi ${user.name},
+
+We received a request to reset the password for your KITC account.
+
+Click this link to choose a new password: ${resetUrl}
+
+If you didn't request this, please ignore this email or contact the club organisers.`,
   });
 
 export const sendTeamRegistrationEmail = (user, team, hackathon) =>

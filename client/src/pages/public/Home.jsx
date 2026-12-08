@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useMeta } from '../../hooks/useMeta';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -142,6 +143,7 @@ function HeroStat({ stat }) {
 const marqueeWords = ['Code', 'Create', 'Conquer', 'React', 'Node.js', 'MySQL', 'Design', 'AI', 'Open Source', 'Hackfest'];
 
 export default function Home() {
+  useMeta();
   const { hackathon, stats, settings, loading } = useHackathon();
   const kickoff = useCountdown(hackathon?.start_at);
   const [events, setEvents] = useState([]);
