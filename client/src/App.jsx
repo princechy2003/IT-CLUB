@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import FeedbackWidget from './components/ui/FeedbackWidget';
 import PublicLayout from './components/layout/PublicLayout';
 import DashboardShell from './components/layout/DashboardShell';
@@ -56,6 +56,9 @@ export default function App() {
       <CommandPalette />
       <FeedbackWidget />
       <Routes>
+        {/* Someone may open the raw file path — send them to the home page. */}
+        <Route path="index.html" element={<Navigate to="/" replace />} />
+
         {/* Standalone print page — no site chrome, so PDFs stay clean. */}
         <Route path="certificate/:code" element={<Certificate />} />
 
