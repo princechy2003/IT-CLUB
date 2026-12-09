@@ -11,7 +11,7 @@ export default function Logo({ className, compact = false }) {
         height="48"
         className="h-11 w-11 shrink-0 object-contain transition duration-300 group-hover:scale-105"
       />
-      <span className="leading-none">
+      <span className="shrink-0 whitespace-nowrap leading-none">
         <span className="block font-display text-[17px] font-bold tracking-tight text-white">KITC</span>
         {!compact && (
           <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">

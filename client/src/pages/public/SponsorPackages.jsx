@@ -1,5 +1,6 @@
 import { Wallet } from 'lucide-react';
 import { useMeta } from '../../hooks/useMeta';
+import { Section, SectionHeading } from '../../components/layout/Section';
 
 const packages = [
   {
@@ -25,42 +26,47 @@ const packages = [
 ];
 
 export default function SponsorPackages() {
-  useMeta({ title: 'Sponsor Packages', description: 'KITC HackFest 2025 — Sponsor packages and partnership opportunities.' });
+  useMeta({ title: 'Sponsor Packages', description: 'KITC HackFest — Sponsor packages and partnership opportunities.' });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 bg-slate-950 min-h-screen">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-500">
+    <Section>
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-300">
           <Wallet size={20} />
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">Sponsor Packages</h1>
-          <p className="text-sm text-slate-400">Partner with Kasturi IT Club</p>
+          <p className="text-sm text-slate-500">Partner with Kasturi IT Club</p>
         </div>
       </div>
 
-      <section className="space-y-6">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {packages.map((pkg) => (
-          <div key={pkg.tier} className="panel p-6 rounded-xl border border-slate-700/30">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-2xl font-display font-bold text-cyan-400">{pkg.tier}</span>
-            </div>
-            <p className="text-3xl font-display font-bold text-white mt-2">{pkg.price}</p>
-            <ul className="list-disc list-inside text-sm text-slate-300 space-y-1">
-              {pkg.benefits.map((b, i) => (
-                <li key={i}>{b}</li>
+          <div key={pkg.tier} className="panel p-6">
+            <span className="font-display text-lg font-bold text-brand-300">{pkg.tier}</span>
+            <p className="mt-2 font-display text-3xl font-bold text-white">{pkg.price}</p>
+            <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
+              {pkg.benefits.map((b) => (
+                <li key={b} className="flex gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
+                  {b}
+                </li>
               ))}
             </ul>
           </div>
         ))}
-      </section>
+      </div>
 
-      <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold text-white mb-4">Why Sponsor KITC?</h2>
-        <p className="mb-4 text-sm text-slate-400">
-          Interested in sponsoring? Email <a href="mailto:sponsor@kitc.kasturicollege.com" className="text-cyan-400 hover:underline">sponsor@kitc.kasturicollege.com</a>
+      <div className="mt-10">
+        <SectionHeading eyebrow="Partnership" title="Why sponsor KITC?" />
+        <p className="max-w-2xl text-sm leading-relaxed text-slate-400">
+          Interested in sponsoring? Email{' '}
+          <a href="mailto:kitc@kasturicollege.com" className="text-brand-300 hover:underline">
+            kitc@kasturicollege.com
+          </a>{' '}
+          and we will send the full deck.
         </p>
-      </section>
-    </div>
+      </div>
+    </Section>
   );
 }

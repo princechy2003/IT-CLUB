@@ -24,7 +24,7 @@ const Button = forwardRef(function Button(
   ref
 ) {
   const classes = cn(
-    'inline-flex items-center justify-center font-medium transition duration-200 disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex items-center justify-center whitespace-nowrap font-medium transition duration-200 disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],
     className

@@ -26,7 +26,7 @@ export default function MemberDirectory() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime-400/10 text-lime-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-300">
           <GraduationCap size={20} />
         </div>
         <div>
@@ -42,7 +42,7 @@ export default function MemberDirectory() {
           placeholder="Search by name or college..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-3 px-4 text-sm text-white placeholder-slate-500 focus:border-lime-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-700/60 bg-white py-3 px-4 text-sm text-white placeholder-slate-500 focus:border-brand-500 focus:outline-none"
         />
       </div>
 
@@ -50,14 +50,17 @@ export default function MemberDirectory() {
         <div className="mt-8 text-center text-slate-400">Loading members...</div>
       ) : filtered.length === 0 ? (
         <div className="mt-8 text-center text-slate-400">
-          <p>No members found.</p>
+          <p className="font-medium text-slate-300">No members in the directory yet.</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Members appear here after they turn on directory visibility in their dashboard.
+          </p>
         </div>
       ) : (
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((m) => (
             <div key={m.id} className="panel p-4 text-sm">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-slate-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500/10 text-brand-300">
                   <GraduationCap size={14} />
                 </span>
                 <span className="font-medium text-white">{m.name}</span>

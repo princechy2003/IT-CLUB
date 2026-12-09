@@ -24,7 +24,7 @@ export default function RulesRubric() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-300">
           <Scale size={20} />
         </div>
         <div>
@@ -39,7 +39,7 @@ export default function RulesRubric() {
           {rules.map((r) => (
             <div key={r.id} className="panel p-4">
               <div className="flex items-start gap-3">
-                <span className="text-2xl font-display text-cyan-400">{r.id}.</span>
+                <span className="text-2xl font-display text-brand-300">{r.id}.</span>
                 <div>
                   <h3 className="font-display font-medium text-white">{r.title}</h3>
                   <p className="text-sm leading-relaxed text-slate-400">{r.body}</p>
@@ -63,7 +63,7 @@ export default function RulesRubric() {
                 <p className="mt-1 text-xs text-slate-400">{c.desc}</p>
               </div>
               <div className="text-right">
-                <p className="font-display font-bold text-cyan-400">{c.weight}</p>
+                <p className="font-display font-bold text-brand-300">{c.weight}</p>
               </div>
             </div>
           ))}

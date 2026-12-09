@@ -48,7 +48,7 @@ export default function Navbar() {
           : 'border-transparent bg-transparent'
       )}
     >
-      <div className="container-page flex h-[68px] items-center justify-between gap-4">
+      <div className="container-page flex h-[68px] items-center justify-between gap-3">
         <Logo />
 
         <nav className="hidden items-center gap-0.5 xl:flex">
@@ -59,7 +59,7 @@ export default function Navbar() {
               end={link.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition',
+                  'whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium transition',
                   isActive ? 'bg-white/[0.07] text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                 )
               }
@@ -72,7 +72,7 @@ export default function Navbar() {
           <div className="relative group">
             <button
               type="button"
-              className="flex items-center gap-1 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
+              className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
             >
               Resources
               <ChevronDown size={14} />
@@ -90,7 +90,7 @@ export default function Navbar() {
           <div className="relative group">
             <button
               type="button"
-              className="flex items-center gap-1 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
+              className="flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
             >
               Community
               <ChevronDown size={14} />
@@ -105,12 +105,12 @@ export default function Navbar() {
           </div>
         </nav>
 
-        <div className="hidden items-center gap-2.5 xl:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event('kitc:command'))}
             aria-label="Search the site"
-            className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-slate-500 transition hover:border-brand-500/30 hover:text-slate-200"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-slate-500 transition hover:border-brand-500/30 hover:text-slate-200"
           >
             <Search size={14} />
             Search
@@ -186,7 +186,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="rounded-lg p-2 text-slate-300 hover:bg-white/[0.06] xl:hidden"
+          className="shrink-0 rounded-lg p-2 text-slate-300 hover:bg-white/[0.06] xl:hidden"
           onClick={() => setOpen((value) => !value)}
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}

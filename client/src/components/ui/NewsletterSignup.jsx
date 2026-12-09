@@ -34,12 +34,12 @@ export default function NewsletterSignup({ compact = false }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Enter your email"
-        className="flex-1 rounded-xl border border-white/10 bg-slate-900/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+        className="flex-1 rounded-xl border border-slate-700/60 bg-white px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-brand-500 focus:outline-none"
         required
       />
       <button
         type="submit"
-        className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-cyan-400 transition"
+        className="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-medium text-onbrand hover:bg-brand-400 transition"
       >
         Subscribe
       </button>

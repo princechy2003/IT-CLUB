@@ -25,7 +25,7 @@ export default function TeamFinder() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/12 text-brand-300">
           <Users size={20} />
         </div>
         <div>
@@ -41,7 +41,7 @@ export default function TeamFinder() {
           placeholder="Search by team name or track..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+          className="w-full rounded-xl border border-slate-700/60 bg-white py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-brand-500 focus:outline-none"
         />
       </div>
 
@@ -49,7 +49,8 @@ export default function TeamFinder() {
         <div className="mt-8 text-center text-slate-400">Loading teams...</div>
       ) : filtered.length === 0 ? (
         <div className="mt-8 text-center text-slate-400">
-          <p>No teams found.</p>
+                      <p className="font-medium text-slate-300">No teams are looking for members right now.</p>
+          <p className="mt-1 text-sm text-slate-500">Ask your team lead to mark the team as open in the dashboard.</p>
         </div>
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -58,7 +59,7 @@ export default function TeamFinder() {
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-display font-semibold text-white">{team.name}</h3>
-                  <p className="mt-1 text-sm text-cyan-400">{team.track}</p>
+                  <p className="mt-1 text-sm text-brand-300">{team.track}</p>
                 </div>
                 <span className="rounded-full bg-lime-400/10 px-2.5 py-1 text-xs font-semibold text-lime-400">
                   {team.member_count}/{team.max_team_size}
@@ -70,7 +71,7 @@ export default function TeamFinder() {
               <div className="mt-4 flex gap-2">
                 <a
                   href={`mailto:kitc@kasturicollege.com?subject=Join team: ${team.name}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-cyan-400 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-onbrand hover:bg-brand-400 transition"
                 >
                   <Mail size={12} /> Contact Team
                 </a>
