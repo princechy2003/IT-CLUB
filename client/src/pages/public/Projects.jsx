@@ -2,6 +2,7 @@ import { ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-rea
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import Button from '../../components/ui/Button';
 import useHackathon from '../../hooks/useHackathon';
+import { isVisible } from '../../utils/constants';
 
 const FALLBACK_PROJECTS = [
   {
@@ -29,7 +30,8 @@ const FALLBACK_PROJECTS = [
 
 export default function Projects() {
   const { settings } = useHackathon();
-  const projects = settings?.projects?.length ? settings.projects : FALLBACK_PROJECTS;
+  const savedProjects = settings?.projects || [];
+  const projects = savedProjects.length ? savedProjects.filter(isVisible) : FALLBACK_PROJECTS;
 
   return (
     <>

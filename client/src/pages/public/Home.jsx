@@ -27,7 +27,7 @@ import AnnouncementList from '../../components/AnnouncementList';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import { PageLoader } from '../../components/ui/Feedback';
 import useHackathon from '../../hooks/useHackathon';
-import { wingLogoFor } from '../../utils/constants';
+import { isVisible, wingLogoFor } from '../../utils/constants';
 import useCountdown from '../../hooks/useCountdown';
 import useCountUp from '../../hooks/useCountUp';
 import eventApi from '../../services/eventApi';
@@ -164,10 +164,16 @@ export default function Home() {
     };
   }, []);
 
-  const achievers = settings?.achievers?.length ? settings.achievers : FALLBACK_ACHIEVERS;
-  const projects = settings?.projects || [];
-  const moments = settings?.moments?.length ? settings.moments : FALLBACK_MOMENTS;
-  const wings = settings?.wings?.length ? settings.wings : FALLBACK_WINGS;
+  // Hidden items stay in the settings JSON but must not reach the public page.
+  const onlyVisible = (list, fallback) => {
+    const saved = (list || []).filter(isVisible);
+    return saved.length ? saved : list?.length ? [] : fallback;
+  };
+
+  const achievers = onlyVisible(settings?.achievers, FALLBACK_ACHIEVERS);
+  const projects = (settings?.projects || []).filter(isVisible);
+  const moments = onlyVisible(settings?.moments, FALLBACK_MOMENTS);
+  const wings = onlyVisible(settings?.wings, FALLBACK_WINGS);
 
   useEffect(() => {
     if (achievers.length < 2) return undefined;
@@ -177,7 +183,7 @@ export default function Home() {
 
   if (loading) return <PageLoader label="Loading the club…" />;
 
-  const featured = achievers[spotlight % achievers.length] || achievers[0];
+  const featured = achievers.length ? achievers[spotlight % achievers.length] || achievers[0] : null;
   const statsToShow = settings?.stats?.length
     ? settings.stats
     : [
@@ -324,6 +330,7 @@ export default function Home() {
                 </span>
               </div>
 
+              {featured && (
               <motion.div key={featured.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
                 <div className="mt-5 flex items-center gap-4">
                   <Avatar name={featured.name} src={featured.photo_url || undefined} size="lg" />
@@ -339,6 +346,7 @@ export default function Home() {
                   </div>
                 )}
               </motion.div>
+              )}
 
               {achievers.length > 1 && (
                 <div className="mt-4 flex gap-1.5 border-t border-white/[0.07] pt-4">
@@ -463,6 +471,7 @@ export default function Home() {
       </Section>
 
       {/* Achievers */}
+      {achievers.length > 0 && (
       <Section className="pt-0">
         <SectionHeading
           eyebrow="Student achievers"
@@ -485,6 +494,7 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      )}
 
       {/* Projects showcase */}
       {projects.length > 0 && (
@@ -666,6 +676,7 @@ export default function Home() {
       )}
 
       {/* Moments */}
+      {moments.length > 0 && (
       <Section className="pt-0">
         <SectionHeading
           eyebrow="Life at KITC"
@@ -705,6 +716,7 @@ export default function Home() {
           ))}
         </div>
       </Section>
+      )}
 
       {/* Why KITC */}
       <Section className="pt-0">

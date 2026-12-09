@@ -262,6 +262,7 @@ export const settingSchema = z.object({
         achievement: trimmed(240).optional().or(z.literal('')),
         year: trimmed(20).optional().or(z.literal('')),
         photo_url: trimmed(500).optional().or(z.literal('')),
+        visible: z.boolean().optional(),
       })
     )
     .max(12)
@@ -273,6 +274,7 @@ export const settingSchema = z.object({
         caption: trimmed(240).optional().or(z.literal('')),
         image_url: trimmed(500).optional().or(z.literal('')),
         date: trimmed(40).optional().or(z.literal('')),
+        visible: z.boolean().optional(),
       })
     )
     .max(12)
@@ -287,6 +289,7 @@ export const settingSchema = z.object({
         tone: z.enum(['green', 'navy', 'coral', 'crimson', 'violet', 'amber']).optional(),
         logo: z.enum(['forest', 'midnight', 'royal', 'crimson', 'teal', 'mono']).optional(),
         image_url: trimmed(500).optional().or(z.literal('')),
+        visible: z.boolean().optional(),
       })
     )
     .max(8)
@@ -302,6 +305,7 @@ export const settingSchema = z.object({
         instagram: trimmed(300).optional().or(z.literal('')),
         github: trimmed(300).optional().or(z.literal('')),
         linkedin: trimmed(300).optional().or(z.literal('')),
+        visible: z.boolean().optional(),
       })
     )
     .max(24)
@@ -318,6 +322,7 @@ export const settingSchema = z.object({
         repo_url: trimmed(300).optional().or(z.literal('')),
         demo_url: trimmed(300).optional().or(z.literal('')),
         cover_url: trimmed(500).optional().or(z.literal('')),
+        visible: z.boolean().optional(),
       })
     )
     .max(24)

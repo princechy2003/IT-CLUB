@@ -46,6 +46,7 @@ import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import AdminMessages from './pages/admin/AdminMessages';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminSettings from './pages/admin/AdminSettings';
+import AdminContent from './pages/admin/AdminContent';
 
 import { ADMIN_NAV, JUDGE_NAV, PARTICIPANT_NAV } from './utils/constants';
 
@@ -126,6 +127,7 @@ export default function App() {
           <Route path="submissions" element={<AdminSubmissions />} />
           <Route path="judges" element={<AdminJudges />} />
           <Route path="leaderboard" element={<AdminLeaderboard />} />
+          <Route path="content" element={<AdminContent />} />
           <Route path="announcements" element={<AdminAnnouncements />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="users" element={<AdminUsers />} />

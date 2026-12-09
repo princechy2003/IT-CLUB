@@ -3,6 +3,7 @@ import { Section, SectionHeading, Reveal } from '../../components/layout/Section
 import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
 import useHackathon from '../../hooks/useHackathon';
+import { isVisible } from '../../utils/constants';
 
 const FALLBACK_TEAM = [
   {
@@ -39,7 +40,10 @@ const structure = [
 
 export default function Team() {
   const { settings } = useHackathon();
-  const members = settings?.team?.length ? settings.team : FALLBACK_TEAM;
+  // Hidden members stay out of the public page; the sample team only shows when
+  // nobody has been saved yet.
+  const savedTeam = settings?.team || [];
+  const members = savedTeam.length ? savedTeam.filter(isVisible) : FALLBACK_TEAM;
   const clubName = settings?.club_name || 'KITC — Kasturi IT Club';
 
   return (

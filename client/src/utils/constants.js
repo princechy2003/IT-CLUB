@@ -93,18 +93,32 @@ export const NAV_LINKS = [
   { to: '/member-directory', label: 'Member Directory', group: 'Community' },
 ];
 
+// Admin sections sit under four wings. DashboardShell turns each wing into a
+// collapsible group so the sidebar stays short.
+export const ADMIN_WINGS = [
+  { key: 'Hackfest wing', icon: 'Trophy' },
+  { key: 'Content wing', icon: 'LayoutPanelTop' },
+  { key: 'Community wing', icon: 'Users' },
+  { key: 'Site wing', icon: 'Settings' },
+];
+
 export const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: 'LayoutDashboard' },
-  { to: '/admin/hackathon', label: 'Hackathon', icon: 'Trophy' },
-  { to: '/admin/events', label: 'Events', icon: 'CalendarDays' },
-  { to: '/admin/teams', label: 'Teams', icon: 'Users' },
-  { to: '/admin/submissions', label: 'Submissions', icon: 'FolderKanban' },
-  { to: '/admin/judges', label: 'Judges', icon: 'Gavel' },
-  { to: '/admin/leaderboard', label: 'Leaderboard', icon: 'BarChart3' },
-  { to: '/admin/announcements', label: 'Announcements', icon: 'Megaphone' },
-  { to: '/admin/messages', label: 'Messages', icon: 'Inbox' },
-  { to: '/admin/users', label: 'Users', icon: 'UserCog' },
-  { to: '/admin/settings', label: 'Site settings', icon: 'Settings' },
+
+  { to: '/admin/hackathon', label: 'Hackathon', icon: 'Trophy', group: 'Hackfest wing' },
+  { to: '/admin/teams', label: 'Teams', icon: 'Users', group: 'Hackfest wing' },
+  { to: '/admin/submissions', label: 'Submissions', icon: 'FolderKanban', group: 'Hackfest wing' },
+  { to: '/admin/judges', label: 'Judges', icon: 'Gavel', group: 'Hackfest wing' },
+  { to: '/admin/leaderboard', label: 'Leaderboard', icon: 'BarChart3', group: 'Hackfest wing' },
+
+  { to: '/admin/content', label: 'Site content', icon: 'LayoutPanelTop', group: 'Content wing' },
+  { to: '/admin/events', label: 'Events', icon: 'CalendarDays', group: 'Content wing' },
+  { to: '/admin/announcements', label: 'Announcements', icon: 'Megaphone', group: 'Content wing' },
+
+  { to: '/admin/users', label: 'Users', icon: 'UserCog', group: 'Community wing' },
+  { to: '/admin/messages', label: 'Messages', icon: 'Inbox', group: 'Community wing' },
+
+  { to: '/admin/settings', label: 'Site settings', icon: 'Settings', group: 'Site wing' },
 ];
 
 export const PARTICIPANT_NAV = [
@@ -112,6 +126,8 @@ export const PARTICIPANT_NAV = [
   { to: '/dashboard/my-team', label: 'My team', icon: 'Users' },
   { to: '/dashboard/submit', label: 'Submit project', icon: 'Upload' },
 ];
+
+export const isVisible = (item) => item?.visible !== false;
 
 export const JUDGE_NAV = [
   { to: '/judge', label: 'Scoring queue', icon: 'Gavel' },

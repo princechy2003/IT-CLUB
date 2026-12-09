@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as Icons from 'lucide-react';
-import { LogOut, Menu, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, X } from 'lucide-react';
 import Logo from './Logo';
 import Avatar from '../ui/Avatar';
 import useAuth from '../../hooks/useAuth';
@@ -12,6 +12,23 @@ export default function DashboardShell({ nav = [], title, subtitle, actions }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [openWings, setOpenWings] = useState([]);
+
+  // Items with a `group` are folded under that wing so the sidebar stays short.
+  const entries = [];
+  nav.forEach((item) => {
+    const last = entries[entries.length - 1];
+    if (!item.group) entries.push({ type: 'link', item });
+    else if (last?.type === 'group' && last.label === item.group) last.items.push(item);
+    else entries.push({ type: 'group', label: item.group, items: [item] });
+  });
+
+  useEffect(() => {
+    const activeGroup = nav.find(
+      (item) => item.group && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`))
+    )?.group;
+    if (activeGroup) setOpenWings((prev) => (prev.includes(activeGroup) ? prev : [...prev, activeGroup]));
+  }, [location.pathname, nav]);
 
   const activeItem = [...nav]
     .sort((a, b) => b.to.length - a.to.length)
@@ -29,26 +46,83 @@ export default function DashboardShell({ nav = [], title, subtitle, actions }) {
         <Logo compact />
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-        {nav.map((item) => {
-          const Icon = Icons[item.icon] || Icons.Circle;
+        {entries.map((entry) => {
+          if (entry.type === 'link' || entry.items.length === 1) {
+            const item = entry.type === 'link' ? entry.item : entry.items[0];
+            const Icon = Icons[item.icon] || Icons.Circle;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === nav[0]?.to}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition',
+                    isActive
+                      ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
+                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
+                  )
+                }
+              >
+                <Icon size={17} />
+                {item.label}
+              </NavLink>
+            );
+          }
+
+          const expanded = openWings.includes(entry.label);
+          const hasActive = entry.items.some(
+            (item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+          );
+          const GroupIcon = Icons[entry.items[0]?.icon] || Icons.Circle;
+
           return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === nav[0]?.to}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition',
-                  isActive
-                    ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
-                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
-                )
-              }
-            >
-              <Icon size={17} />
-              {item.label}
-            </NavLink>
+            <div key={entry.label}>
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenWings((prev) =>
+                    prev.includes(entry.label) ? prev.filter((wing) => wing !== entry.label) : [...prev, entry.label]
+                  )
+                }
+                aria-expanded={expanded}
+                className={cn(
+                  'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition',
+                  hasActive ? 'text-brand-600' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
+                )}
+              >
+                <GroupIcon size={17} />
+                <span className="flex-1 text-left">{entry.label}</span>
+                <ChevronDown size={14} className={cn('transition-transform', expanded && 'rotate-180')} />
+              </button>
+              {expanded && (
+                <div className="mt-1 space-y-1 border-l border-white/10 pl-3">
+                  {entry.items.map((item) => {
+                    const Icon = Icons[item.icon] || Icons.Circle;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.to === nav[0]?.to}
+                        onClick={() => setOpen(false)}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition',
+                            isActive
+                              ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
+                              : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
+                          )
+                        }
+                      >
+                        <Icon size={15} />
+                        {item.label}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           );
         })}
       </nav>
