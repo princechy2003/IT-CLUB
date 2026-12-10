@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
@@ -17,12 +17,32 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const headerRef = useRef(null);
 
   useEffect(() => {
     setOpen(false);
     setMenuOpen(false);
     setMoreOpen(false);
   }, [location.pathname]);
+
+  // Close the mobile menu on an outside tap, a link to the same page, or Esc.
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onPointerDown = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -41,6 +61,7 @@ export default function Navbar() {
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         'sticky top-0 z-50 border-b transition-all duration-300',
         scrolled
@@ -110,7 +131,7 @@ export default function Navbar() {
             type="button"
             onClick={() => window.dispatchEvent(new Event('kitc:command'))}
             aria-label="Search the site"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-slate-500 transition hover:border-brand-500/30 hover:text-slate-200"
+            className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[12px] text-slate-500 transition hover:border-brand-500/30 hover:text-slate-200 2xl:flex"
           >
             <Search size={14} />
             Search
@@ -220,6 +241,7 @@ export default function Navbar() {
                   key={link.to}
                   to={link.to}
                   end={link.to === '/'}
+                  onClick={() => setOpen(false)}
                   className={({ isActive }) =>
                     cn(
                       'rounded-lg px-3 py-2.5 text-sm font-medium',
@@ -247,6 +269,7 @@ export default function Navbar() {
                       key={link.to}
                       to={link.to}
                       end={link.to === '/'}
+                      onClick={() => setOpen(false)}
                       className={({ isActive }) =>
                         cn(
                           'rounded-lg px-3 py-2.5 text-sm font-medium',
@@ -262,7 +285,7 @@ export default function Navbar() {
               <div className="mt-3 flex flex-col gap-2">
                 {isAuthenticated ? (
                   <>
-                    <Button to={dashboardPath} variant="secondary" size="sm">
+                    <Button to={dashboardPath} variant="secondary" size="sm" onClick={() => setOpen(false)}>
                       Open dashboard
                     </Button>
                     <Button onClick={handleLogout} variant="ghost" size="sm" icon={LogOut}>
@@ -271,10 +294,10 @@ export default function Navbar() {
                   </>
                 ) : (
                   <>
-                    <Button to="/login" variant="secondary" size="sm">
+                    <Button to="/login" variant="secondary" size="sm" onClick={() => setOpen(false)}>
                       Sign in
                     </Button>
-                    <Button to="/signup" size="sm">
+                    <Button to="/signup" size="sm" onClick={() => setOpen(false)}>
                       Join KITC
                     </Button>
                   </>

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { CheckCircle2, MessageSquare, Star, X } from 'lucide-react';
 import api from '../../services/api';
 
+const fieldClass =
+  'w-full rounded-xl border border-white/10 bg-ink-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition hover:border-white/20 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25';
+
 export default function FeedbackWidget() {
   const [show, setShow] = useState(false);
   const [thanks, setThanks] = useState(false);
@@ -67,7 +70,7 @@ export default function FeedbackWidget() {
                       'rounded-xl border px-3 py-2 text-sm font-medium transition ' +
                       (q1 === option.value
                         ? 'border-brand-500 bg-brand-500/12 text-brand-200'
-                        : 'border-slate-700/60 bg-white text-slate-300 hover:border-brand-400/60')
+                        : 'border-white/10 bg-ink-900/80 text-slate-300 hover:border-brand-400/60')
                     }
                   >
                     {option.label}
@@ -81,21 +84,21 @@ export default function FeedbackWidget() {
                 value={q2}
                 onChange={(e) => setQ2(e.target.value)}
                 placeholder="Share your thoughts…"
-                className="mt-2 w-full resize-none rounded-xl border border-slate-700/60 bg-white px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-brand-500 focus:outline-none"
+                className={`mt-2 resize-none ${fieldClass}`}
               />
 
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
                   onClick={close}
-                  className="flex-1 rounded-xl border border-slate-700/60 px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-white"
+                  className="flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-white"
                 >
                   Skip
                 </button>
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="flex-1 rounded-xl bg-brand-500 px-3 py-2 text-xs font-semibold text-onbrand transition hover:bg-brand-400"
+                  className="flex-1 rounded-xl bg-navy-500 px-3 py-2 text-xs font-semibold text-onbrand transition hover:bg-navy-600 active:bg-navy-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
                 >
                   Submit
                 </button>
@@ -108,7 +111,7 @@ export default function FeedbackWidget() {
       <button
         type="button"
         onClick={() => (show ? close() : setShow(true))}
-        className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2.5 text-[13px] font-semibold text-onbrand shadow-glow transition hover:bg-brand-400"
+        className="inline-flex items-center gap-2 rounded-full bg-navy-500 px-4 py-2.5 text-[13px] font-semibold text-onbrand shadow-[0_10px_26px_-12px_rgba(0,112,168,0.8)] transition hover:bg-navy-600 active:bg-navy-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950"
       >
         {show ? <X size={15} /> : <MessageSquare size={15} />}
         {show ? 'Close feedback' : 'Give Feedback'}

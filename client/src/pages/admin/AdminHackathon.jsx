@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import HackathonForm from '../../components/admin/HackathonForm';
+import ImageField from '../../components/admin/ImageField';
 import { ErrorState, PageLoader } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
 import hackApi from '../../services/hackApi';
@@ -74,6 +75,17 @@ export default function AdminHackathon() {
     }
   };
 
+  const setHeroLink = async (url) => {
+    if (!selected) return;
+    try {
+      const res = await hackApi.update(selected.id, { hero_url: url });
+      setHackathons((list) => list.map((item) => (item.id === selected.id ? res.data.hackathon : item)));
+      toast.success(url ? 'Hero image updated' : 'Hero image removed');
+    } catch (err) {
+      toast.error(apiError(err, 'Could not save the image link'));
+    }
+  };
+
   const uploadHero = async (file) => {
     if (!file || !selected) return;
     setUploading(true);
@@ -134,16 +146,6 @@ export default function AdminHackathon() {
         <div className="flex flex-wrap gap-2">
           {selected && (
             <>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[12px] font-medium text-slate-300 hover:bg-white/[0.06]">
-                <ImagePlus size={14} /> {uploading ? 'Uploading…' : 'Hero image'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(event) => uploadHero(event.target.files?.[0])}
-                  disabled={uploading}
-                />
-              </label>
               <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>
                 Delete
               </Button>
@@ -162,6 +164,20 @@ export default function AdminHackathon() {
           </Button>
         </div>
       </div>
+
+      {selected && !creating && (
+        <div className="panel p-4">
+          <h2 className="font-display text-sm font-semibold text-white">Hero image</h2>
+          <ImageField
+            label="Hero image"
+            value={selected.hero_url || ''}
+            onChange={setHeroLink}
+            onUpload={uploadHero}
+            uploading={uploading}
+            hint="Shown at the top of the hackathon page. Open the image online, copy its address, and paste it here."
+          />
+        </div>
+      )}
 
       {creating ? (
         <div className="panel p-6">

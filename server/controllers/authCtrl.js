@@ -101,9 +101,12 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   if (!user) throw ApiError.notFound('No account with this email address');
 
   const resetToken = generateResetToken(user.id);
-  // Generate a reset URL; the token itself carries the userId and is signed JWT.
-  // We'll reset the password when the user clicks the link, using validateResetToken.
-  const resetUrl = `${process.env.VITE_APP_ORIGIN || 'http://localhost:5173'}/reset-password?token=${resetToken}`;
+  // The token carries the user id and is signed. The reset page sends it back
+  // with the new password.
+  const siteOrigin =
+    process.env.VITE_APP_ORIGIN ||
+    (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+  const resetUrl = `${siteOrigin}/reset-password?token=${resetToken}`;
   sendResetPasswordEmail(user, resetUrl).catch((err) => console.warn('[mail] reset email failed:', err.message));
   res.json({ success: true, message: 'If an account with this email exists, a password reset link has been sent.' });
 });

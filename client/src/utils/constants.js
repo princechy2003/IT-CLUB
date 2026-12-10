@@ -93,15 +93,8 @@ export const NAV_LINKS = [
   { to: '/member-directory', label: 'Member Directory', group: 'Community' },
 ];
 
-// Admin sections sit under four wings. DashboardShell turns each wing into a
-// collapsible group so the sidebar stays short.
-export const ADMIN_WINGS = [
-  { key: 'Hackfest wing', icon: 'Trophy' },
-  { key: 'Content wing', icon: 'LayoutPanelTop' },
-  { key: 'Community wing', icon: 'Users' },
-  { key: 'Site wing', icon: 'Settings' },
-];
-
+// Admin sections with the same `group` sit under one wing. DashboardShell turns
+// each wing into a collapsible group so the sidebar stays short.
 export const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: 'LayoutDashboard' },
 
@@ -128,6 +121,11 @@ export const PARTICIPANT_NAV = [
 ];
 
 export const isVisible = (item) => item?.visible !== false;
+
+// Saved items hide when the admin switched them off. Sample data shows only
+// when nothing was ever saved for that list.
+export const visibleItems = (list, fallback = []) =>
+  list?.length ? list.filter(isVisible) : fallback;
 
 export const JUDGE_NAV = [
   { to: '/judge', label: 'Scoring queue', icon: 'Gavel' },

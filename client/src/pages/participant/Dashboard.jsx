@@ -4,7 +4,7 @@ import { ArrowRight, CalendarClock, CheckCircle2, Clock, FileText, Plus, Upload,
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import { EmptyState, PageLoader } from '../../components/ui/Feedback';
-import submissionApi from '../../services/teamApi';
+import { submissionApi } from '../../services/teamApi';
 import { apiError } from '../../services/api';
 import { formatDateTime } from '../../utils/formatters';
 import cn from '../../utils/cn';
@@ -44,7 +44,9 @@ export default function ParticipantDashboard() {
 
   if (state.loading) return <PageLoader label="Loading your dashboard…" />;
 
-  const { hackathon, team, submission } = state.data || {};
+  // The API answers { success, data: { hackathon, team, submission } }.
+  const summary = state.data?.data ?? state.data;
+  const { hackathon, team, submission } = summary || {};
 
   return (
     <div className="space-y-6">
@@ -71,9 +73,11 @@ export default function ParticipantDashboard() {
       )}
 
       <div className="panel p-5 mt-4">
-        <div className="flex items-center justify-between mb-3">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-slate-400">Member directory visibility</p>
-          <p className="text-xs text-slate-500">{optIn ? 'Visible in directory' : 'Hidden from directory'}</p>
+          <p className="text-xs text-slate-500">
+            {optIn ? 'Your name shows in the public directory' : 'Your name is hidden from the public directory'}
+          </p>
         </div>
         <div className="flex gap-3">
           <button
@@ -88,12 +92,13 @@ export default function ParticipantDashboard() {
               savingOptIn && 'opacity-50 cursor-not-allowed'
             )}
           >
-            {savingOptIn
-              ? <><Clock size={14} className="mt-0.5" /> Processing</>
-              : optIn
-              ? <><Eye size={14} className="mt-0.5" /> Visible</>
-              : <><EyeOff size={14} className="mt-0.5" /> Hidden</>
-            }
+            {savingOptIn ? (
+              <><Clock size={14} className="mt-0.5" /> Saving…</>
+            ) : optIn ? (
+              <><Eye size={14} className="mt-0.5" /> Visible in directory — click to hide</>
+            ) : (
+              <><EyeOff size={14} className="mt-0.5" /> Hidden — click to show me</>
+            )}
           </button>
         </div>
       </div>

@@ -1,8 +1,10 @@
 import { Wallet } from 'lucide-react';
 import { useMeta } from '../../hooks/useMeta';
 import { Section, SectionHeading } from '../../components/layout/Section';
+import useHackathon from '../../hooks/useHackathon';
+import { visibleItems } from '../../utils/constants';
 
-const packages = [
+const FALLBACK_PACKAGES = [
   {
     tier: 'Title Sponsor',
     price: '₹5,00,000',
@@ -27,6 +29,8 @@ const packages = [
 
 export default function SponsorPackages() {
   useMeta({ title: 'Sponsor Packages', description: 'KITC HackFest — Sponsor packages and partnership opportunities.' });
+  const { settings } = useHackathon();
+  const packages = visibleItems(settings?.packages, FALLBACK_PACKAGES);
 
   return (
     <Section>
@@ -40,22 +44,24 @@ export default function SponsorPackages() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {packages.map((pkg) => (
-          <div key={pkg.tier} className="panel p-6">
-            <span className="font-display text-lg font-bold text-brand-300">{pkg.tier}</span>
-            <p className="mt-2 font-display text-3xl font-bold text-white">{pkg.price}</p>
-            <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
-              {pkg.benefits.map((b) => (
-                <li key={b} className="flex gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {packages.length > 0 && (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          {packages.map((pkg, index) => (
+            <div key={`${pkg.tier}-${index}`} className="panel p-6">
+              <span className="font-display text-lg font-bold text-brand-300">{pkg.tier}</span>
+              <p className="mt-2 font-display text-3xl font-bold text-white">{pkg.price}</p>
+              <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
+                {(pkg.benefits || []).map((benefit) => (
+                  <li key={benefit} className="flex gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
+                    {benefit}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-10">
         <SectionHeading eyebrow="Partnership" title="Why sponsor KITC?" />

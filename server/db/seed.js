@@ -1,6 +1,8 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
-import { query, closeDB, getPool } from '../config/db.js';
+import { query, closeDB, getPool, isSqlite } from '../config/db.js';
 import { toSqlDateTime } from '../utils/helpers.js';
 
 const daysFromNow = (days, hour = 10) => {
@@ -12,12 +14,18 @@ const daysFromNow = (days, hour = 10) => {
 
 const hash = (password) => bcrypt.hash(password, 12);
 
+const TABLES = [
+  'scores', 'judges', 'submissions', 'team_members', 'teams', 'announcements',
+  'contacts', 'events', 'hackathons', 'settings', 'users',
+];
+
 const clear = async () => {
+  if (isSqlite()) {
+    for (const table of TABLES) await query(`DELETE FROM ${table}`);
+    return;
+  }
   await query('SET FOREIGN_KEY_CHECKS = 0');
-  for (const table of [
-    'scores', 'judges', 'submissions', 'team_members', 'teams', 'announcements',
-    'contacts', 'events', 'hackathons', 'settings', 'users',
-  ]) {
+  for (const table of TABLES) {
     await query(`TRUNCATE TABLE \`${table}\``);
   }
   await query('SET FOREIGN_KEY_CHECKS = 1');
@@ -98,7 +106,7 @@ Since our founding the club has grown into one of the most active tech communiti
         { label: 'Hackathon editions', value: '3' },
         { label: 'Projects shipped', value: '65+' },
       ]),
-      null,
+      '/brand/hero.jpg',
       'The student tech community of Kasturi College.',
       'KITC is where students in Itahari learn to build — through hands-on programs, peer mentorship and the biggest student hackathon in eastern Nepal.',
       JSON.stringify([
@@ -675,11 +683,20 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
 
   console.log('[seed] demo participants password: Student@123');
   console.log('[seed] done ✅');
-  await closeDB();
 };
 
-run().catch(async (err) => {
-  console.error('[seed] failed:', err);
-  await closeDB().catch(() => {});
-  process.exit(1);
-});
+/** Loads the demo content. Used by the CLI and by the first SQLite boot. */
+export const seedDatabase = async () => {
+  await run();
+};
+
+const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isCli) {
+  seedDatabase()
+    .then(() => closeDB())
+    .catch(async (err) => {
+      console.error('[seed] failed:', err);
+      await closeDB().catch(() => {});
+      process.exit(1);
+    });
+}

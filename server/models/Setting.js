@@ -12,10 +12,11 @@ const shape = (row) =>
         wings: parseJson(row.wings, []),
         team: parseJson(row.team, []),
         projects: parseJson(row.projects, []),
+        packages: parseJson(row.packages, []),
       }
     : null;
 
-const JSON_FIELDS = ['socials', 'stats', 'achievers', 'moments', 'wings', 'team', 'projects'];
+const JSON_FIELDS = ['socials', 'stats', 'achievers', 'moments', 'wings', 'team', 'projects', 'packages'];
 
 const Setting = {
   async get() {
@@ -45,6 +46,7 @@ const Setting = {
       'wings',
       'team',
       'projects',
+      'packages',
     ];
     const sets = [];
     const params = [];

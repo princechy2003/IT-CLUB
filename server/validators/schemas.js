@@ -327,4 +327,15 @@ export const settingSchema = z.object({
     )
     .max(24)
     .optional(),
+  packages: z
+    .array(
+      z.object({
+        tier: trimmed(80),
+        price: trimmed(40).optional().or(z.literal('')),
+        benefits: z.array(trimmed(160)).max(12).optional(),
+        visible: z.boolean().optional(),
+      })
+    )
+    .max(8)
+    .optional(),
 });

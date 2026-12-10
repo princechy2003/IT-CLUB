@@ -40,6 +40,15 @@ export default function DashboardShell({ nav = [], title, subtitle, actions }) {
     navigate('/');
   };
 
+  const linkClass = (isActive, small) =>
+    cn(
+      'flex items-center gap-2.5 rounded-lg px-3 font-medium transition',
+      small ? 'py-2 text-[13px]' : 'py-2.5 text-[13.5px]',
+      isActive
+        ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
+        : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
+    );
+
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="px-5 py-5">
@@ -56,14 +65,7 @@ export default function DashboardShell({ nav = [], title, subtitle, actions }) {
                 to={item.to}
                 end={item.to === nav[0]?.to}
                 onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition',
-                    isActive
-                      ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
-                      : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
-                  )
-                }
+                className={({ isActive }) => linkClass(isActive)}
               >
                 <Icon size={17} />
                 {item.label}
@@ -106,14 +108,7 @@ export default function DashboardShell({ nav = [], title, subtitle, actions }) {
                         to={item.to}
                         end={item.to === nav[0]?.to}
                         onClick={() => setOpen(false)}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition',
-                            isActive
-                              ? 'bg-brand-500/15 text-brand-600 ring-1 ring-inset ring-brand-500/30'
-                              : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
-                          )
-                        }
+                        className={({ isActive }) => linkClass(isActive, true)}
                       >
                         <Icon size={15} />
                         {item.label}

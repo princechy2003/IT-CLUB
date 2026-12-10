@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarPlus, Pencil, Star, Trash2 } from 'lucide-react';
+import { CalendarPlus, Eye, EyeOff, Pencil, Star, Trash2 } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
@@ -125,6 +125,18 @@ export default function AdminEvents() {
     }
   };
 
+  // Draft events stay saved but never reach the public calendar.
+  const toggleHidden = async (event) => {
+    const status = event.status === 'published' ? 'draft' : 'published';
+    try {
+      await eventApi.update(event.id, { status });
+      setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, status } : item)));
+      toast.success(status === 'published' ? 'Event is on the site' : 'Event is hidden from the site');
+    } catch (error) {
+      toast.error(apiError(error, 'Could not update the event'));
+    }
+  };
+
   const toggleFeatured = async (event) => {
     try {
       await eventApi.update(event.id, { is_featured: !event.is_featured });
@@ -209,6 +221,19 @@ export default function AdminEvents() {
                     </td>
                     <td>
                       <div className="flex justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleHidden(event)}
+                          className={
+                            event.status === 'published'
+                              ? 'rounded-lg p-1.5 text-brand-300 hover:bg-brand-500/10'
+                              : 'rounded-lg p-1.5 text-slate-500 hover:bg-white/[0.06] hover:text-brand-200'
+                          }
+                          aria-label={event.status === 'published' ? 'Hide from the site' : 'Show on the site'}
+                          title={event.status === 'published' ? 'Hide from the site' : 'Show on the site'}
+                        >
+                          {event.status === 'published' ? <Eye size={15} /> : <EyeOff size={15} />}
+                        </button>
                         <button
                           type="button"
                           onClick={() => toggleFeatured(event)}

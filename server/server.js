@@ -1,22 +1,30 @@
 import 'dotenv/config';
+import { randomBytes } from 'node:crypto';
 import app from './app.js';
-import { connectDB, closeDB } from './config/db.js';
+import { connectDB, closeDB, isSqlite } from './config/db.js';
 
-const PORT = Number(process.env.PORT || 5000);
+// An empty or "0" PORT must not make the API listen on a random port.
+const PORT = Number(process.env.PORT) || 5000;
 
 const required = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
-  console.error(`[boot] Missing required environment variables: ${missing.join(', ')}`);
-  console.error('[boot] Copy server/.env.example to server/.env and set them.');
-  process.exit(1);
+  if (isSqlite()) {
+    // Single-process demo deploy with no settings: keep it running, but say so.
+    for (const key of missing) process.env[key] = randomBytes(32).toString('hex');
+    console.warn(`[boot] No ${missing.join(', ')} set: generated temporary secrets. Sessions end on restart.`);
+  } else {
+    console.error(`[boot] Missing required environment variables: ${missing.join(', ')}`);
+    console.error('[boot] Copy server/.env.example to server/.env and set them.');
+    process.exit(1);
+  }
 }
 
 const start = async () => {
   try {
     await connectDB();
   } catch (err) {
-    console.error('[boot] Could not connect to MySQL:', err.message);
+    console.error('[boot] Could not connect to the database:', err.message);
     console.error('[boot] Check DB_* values in server/.env and that MySQL is running (XAMPP → Start MySQL).');
     process.exit(1);
   }

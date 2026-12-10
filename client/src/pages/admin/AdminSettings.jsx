@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
 import Button from '../../components/ui/Button';
+import ImageField from '../../components/admin/ImageField';
 import Input from '../../components/ui/Input';
 import { PageLoader } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
@@ -142,20 +143,13 @@ export default function AdminSettings() {
 
       <section className="panel p-6">
         <h2 className="font-display text-base font-semibold text-white">Hero image</h2>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 px-3.5 py-2.5 text-[13px] text-slate-300 hover:bg-white/[0.06]">
-            <ImagePlus size={15} /> {uploading ? 'Uploading…' : 'Upload image'}
-            <input type="file" accept="image/*" className="sr-only" onChange={(event) => uploadHero(event.target.files?.[0])} disabled={uploading} />
-          </label>
-          {form.hero_image && (
-            <>
-              <img src={form.hero_image} alt="Hero preview" className="h-14 rounded-lg border border-white/10 object-cover" />
-              <button type="button" onClick={() => set('hero_image', '')} className="text-[12px] text-red-300 hover:underline">
-                Remove
-              </button>
-            </>
-          )}
-        </div>
+        <ImageField
+          label="Hero image"
+          value={form.hero_image || ''}
+          onChange={(value) => set('hero_image', value)}
+          onUpload={uploadHero}
+          uploading={uploading}
+        />
       </section>
 
       <section className="panel p-6">

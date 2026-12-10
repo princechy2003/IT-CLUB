@@ -9,7 +9,7 @@ const BASE_TITLE = 'KITC — Kasturi IT Club | Code. Create. Conquer.';
 export function useMeta({ title, description } = {}) {
   useEffect(() => {
     const previous = document.title;
-    document.title = title ? `${title} | KITC Hackfest` : BASE_TITLE;
+    document.title = title ? `${title} | KITC — Kasturi IT Club` : BASE_TITLE;
     return () => {
       document.title = previous;
     };

@@ -19,6 +19,8 @@ import Leaderboard from './pages/public/Leaderboard';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
 import Signup from './pages/public/Signup';
+import ForgotPassword from './pages/public/ForgotPassword';
+import ResetPassword from './pages/public/ResetPassword';
 import NotFound from './pages/public/NotFound';
 import Certificate from './pages/public/Certificate';
 import CodeOfConduct from './pages/public/CodeOfConduct';
@@ -83,6 +85,8 @@ export default function App() {
           <Route path="member-directory" element={<MemberDirectory />} />
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
