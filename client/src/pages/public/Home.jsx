@@ -34,6 +34,114 @@ import eventApi from '../../services/eventApi';
 import hackApi from '../../services/hackApi';
 import { formatDate } from '../../utils/formatters';
 
+const FALLBACK_ACHIEVERS = [
+  {
+    name: 'Aayush Tamang',
+    program: 'BSc CSIT · 4th semester',
+    achievement: 'Winner — KITC Hackfest with Team ByteForge',
+    year: '2025',
+  },
+  {
+    name: 'Sneha Rai',
+    program: 'BBA · 2nd year',
+    achievement: 'Built "Padhai" — a Nepali exam-prep app used by 900+ students',
+    year: '2025',
+  },
+  {
+    name: 'Rohan Karki',
+    program: 'BCA · 6th semester',
+    achievement: 'Selected for the Nepal Tech Collective student fellowship',
+    year: '2024',
+  },
+];
+
+const FALLBACK_MOMENTS = [
+  { title: 'KITC Hackfest', caption: '36 hours, 42 teams and one very crowded lab.', date: 'Nov 2025' },
+  { title: 'React bootcamp', caption: 'Four weekends of building, shipping and code review.', date: 'Aug 2025' },
+  { title: 'Open source sprint', caption: 'First pull requests merged by first-year students.', date: 'Jun 2025' },
+];
+
+// Event wings — the club's flagship events, each with its own colour, mark and crowd.
+const WING_TONES = {
+  green: { bg: 'from-brand-500/20 via-brand-500/6 to-transparent', badge: 'brand' },
+  navy: { bg: 'from-accent-400/20 via-accent-400/6 to-transparent', badge: 'cyan' },
+  coral: { bg: 'from-red-500/14 via-red-500/4 to-transparent', badge: 'red' },
+  crimson: { bg: 'from-red-500/20 via-red-500/8 to-transparent', badge: 'red' },
+  amber: { bg: 'from-amber-400/20 via-amber-400/6 to-transparent', badge: 'amber' },
+  violet: { bg: 'from-violet-500/20 via-violet-500/5 to-transparent', badge: 'violet' },
+};
+
+const FALLBACK_WINGS = [
+  {
+    name: 'KITC Hackfest',
+    label: 'Flagship hackathon',
+    description:
+      '36 hours, teams of four, mentors on the floor and real prize money. The biggest student hackathon in eastern Nepal.',
+    href: '/hackfest',
+    tone: 'crimson',
+    logo: 'crimson',
+  },
+  {
+    name: 'KITC Graphic Design Jam',
+    label: 'Design sprint',
+    description:
+      'A one-day jam for branding, UI and poster design — teams get a brief in the morning and pitch to working designers at dusk.',
+    href: '/events',
+    tone: 'navy',
+    logo: 'midnight',
+  },
+  {
+    name: 'KITC Code Sprint',
+    label: 'Coding contest',
+    description:
+      'Timed problem sets, a live leaderboard and questions set by seniors who have been through the same interviews.',
+    href: '/events',
+    tone: 'green',
+    logo: 'forest',
+  },
+  {
+    name: 'KITC Build Bootcamp',
+    label: 'Workshop series',
+    description:
+      'Four weekends of hands-on web, data and AI workshops. You leave with a project you can show, not just notes.',
+    href: '/programs',
+    tone: 'violet',
+    logo: 'royal',
+  },
+];
+
+const testimonials = [
+  {
+    quote: 'I came in not knowing what a repository was. Two semesters later I was leading a team at Hackfest.',
+    name: 'Aayush Tamang',
+    detail: 'BSc CSIT, 4th semester',
+  },
+  {
+    quote: 'KITC is the only place on campus where a management student and a CS student build the same product.',
+    name: 'Sneha Rai',
+    detail: 'BBA, 2nd year',
+  },
+];
+
+// The three-click rule: the whole club is three numbered clicks from the hero.
+const QUICK_STARTS = [
+  { label: 'Find your wing', to: '/programs' },
+  { label: 'Enter Hackfest', to: '/hackfest' },
+  { label: 'Meet the club', to: '/about' },
+];
+
+function HeroStat({ stat }) {
+  const { ref, display } = useCountUp(stat.value);
+  return (
+    <div ref={ref}>
+      <div className="font-display text-2xl font-bold tabular-nums text-white">{display}</div>
+      <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-500">{stat.label}</div>
+    </div>
+  );
+}
+
+const marqueeWords = ['Code', 'Create', 'Conquer', 'React', 'Node.js', 'MySQL', 'Design', 'AI', 'Open Source', 'Hackfest'];
+
 // --- NEW: Feature section moved below the hero ---
 const FeatureSection = ({ title, eyebrow, description, action, children }) => (
   <Section className="pt-0">
