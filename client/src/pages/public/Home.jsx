@@ -134,8 +134,8 @@ function HeroStat({ stat }) {
   const { ref, display } = useCountUp(stat.value);
   return (
     <div ref={ref}>
-      <div className="font-display text-2xl font-bold tabular-nums text-white">{display}</div>
-      <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-500">{stat.label}</div>
+      <div className="font-display text-2xl font-bold tabular-nums text-[#ffffff]">{display}</div>
+      <div className="mt-0.5 text-[11px] uppercase tracking-wider text-[#B7D0DC]">{stat.label}</div>
     </div>
   );
 }
@@ -167,8 +167,15 @@ const FullScreenHero = ({
   hackathon,
   kickoff,
 }) => (
-  <div className={cn('relative overflow-hidden', bgClass)}>
-    <div className="absolute inset-0 grid-backdrop opacity-50" aria-hidden="true" />
+  <div
+    className={cn('relative overflow-hidden', bgClass)}
+    style={{
+      backgroundImage: `linear-gradient(120deg, rgba(6,32,46,0.94), rgba(8,58,82,0.72) 55%, rgba(4,28,42,0.95)), url('${settings?.hero_image || '/brand/hero-campus.jpg'}')`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+    }}
+  >
+    <div className="absolute inset-0 grid-backdrop opacity-40" aria-hidden="true" />
     <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-brand-500/25 blur-[120px]" aria-hidden="true" />
     <div className="pointer-events-none absolute -right-24 top-40 h-72 w-72 rounded-full bg-accent-500/15 blur-[120px]" aria-hidden="true" />
     <div
@@ -192,18 +199,18 @@ const FullScreenHero = ({
             height="56"
             className="h-14 w-14 shrink-0 object-contain"
           />
-          <span className="h-8 w-px bg-brand-500/25" aria-hidden="true" />
+          <span className="h-8 w-px bg-[#ffffff]/25" aria-hidden="true" />
           <span className="leading-tight">
-            <span className="block font-display text-[13px] font-bold tracking-tight text-white">KITC — Kasturi IT Club</span>
-            <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Itahari, Nepal</span>
+            <span className="block font-display text-[13px] font-bold tracking-tight text-[#ffffff]">KITC — Kasturi IT Club</span>
+            <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9FC0CF]">Itahari, Nepal</span>
           </span>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="eyebrow">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ffffff]/25 bg-[#ffffff]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#EAF6FB]">
             <GraduationCap size={12} /> Kasturi College · Itahari
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-[11px] font-medium text-slate-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffffff]/20 px-3 py-1 text-[11px] font-medium text-[#CFE3EC]">
             <span className="h-1.5 w-1.5 animate-pulseSoft rounded-full bg-lime-400" /> {statsToShow[0]?.value || '180+'} members building
           </span>
         </div>
@@ -212,7 +219,7 @@ const FullScreenHero = ({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mt-5 max-w-2xl font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-white sm:text-[3.4rem]"
+          className="mt-5 max-w-2xl font-display text-[2.25rem] font-bold leading-[1.08] tracking-tight text-[#ffffff] sm:text-[3.4rem]"
         >
           {title || 'The student tech community of Kasturi College.'}
         </motion.h1>
@@ -221,7 +228,7 @@ const FullScreenHero = ({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.08 }}
-          className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-400"
+          className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-[#D6E7EF] sm:text-[17px]"
         >
           {subtitle || 'KITC is where students in Itahari learn to build — through hands-on programs, peer mentorship and the biggest student hackathon in eastern Nepal.'}
         </motion.p>
@@ -233,7 +240,7 @@ const FullScreenHero = ({
           className="mt-8 flex flex-wrap gap-3"
         >
           <Button to="/signup" size="lg">Join the club <ArrowRight size={17} /></Button>
-          <Button to="/programs" variant="secondary" size="lg">Explore our programs</Button>
+          <Button to="/programs" variant="secondary" size="lg" className="!border-[#ffffff]/30 !bg-[#ffffff]/10 !text-[#ffffff] hover:!bg-[#ffffff]/20">Explore our programs</Button>
         </motion.div>
 
         <div className="mt-9 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
@@ -249,19 +256,19 @@ const FullScreenHero = ({
           transition={{ duration: 0.5, delay: 0.24 }}
           className="mt-9 max-w-xl border-t border-white/[0.07] pt-6"
         >
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-            <MousePointerClick size={12} className="text-brand-400" /> Start in three clicks
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A9C7D6]">
+            <MousePointerClick size={12} className="text-[#7FD4B0]" /> Start in three clicks
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {QUICK_STARTS.map((item, index) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-ink-800/70 px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-glow"
+                className="group flex items-center gap-2.5 rounded-xl border border-[#ffffff]/15 bg-[#0b2233]/45 px-3 py-2.5 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#7fd4b0]/50 hover:bg-[#0b2233]/70"
               >
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-500/12 font-mono text-[10px] font-semibold text-brand-300">{index + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-white">{item.label}</span>
-                <ArrowUpRight size={13} className="shrink-0 text-slate-500 transition group-hover:text-brand-400" />
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#ffffff]/15 font-mono text-[10px] font-semibold text-[#EAF6FB]">{index + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-[#ffffff]">{item.label}</span>
+                <ArrowUpRight size={13} className="shrink-0 text-[#A9C7D6] transition group-hover:text-[#7FD4B0]" />
               </Link>
             ))}
           </div>
@@ -277,17 +284,6 @@ const FullScreenHero = ({
       >
         <div className="absolute -inset-3 rounded-[26px] bg-gradient-to-br from-brand-500/25 via-transparent to-accent-400/20 blur-xl" aria-hidden="true" />
 
-        {/* Hero image from Admin → Site settings; the bundled photo is the default. */}
-        {(settings?.hero_image || '/brand/hero.jpg') && (
-          <div className="relative mb-3 overflow-hidden rounded-2xl border border-white/10 shadow-panel">
-            <img
-              src={settings.hero_image || '/brand/hero.jpg'}
-              alt="KITC members at a club event"
-              className="h-64 w-full object-cover sm:h-64"
-              loading="eager"
-            />
-          </div>
-        )}
 
         <div className="panel relative overflow-hidden p-6">
           <div className="flex items-center justify-between gap-3">

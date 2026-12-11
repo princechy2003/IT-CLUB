@@ -106,7 +106,7 @@ Since our founding the club has grown into one of the most active tech communiti
         { label: 'Hackathon editions', value: '3' },
         { label: 'Projects shipped', value: '65+' },
       ]),
-      '/brand/hero.jpg',
+      '/brand/hero-campus.jpg',
       'The student tech community of Kasturi College.',
       'KITC is where students in Itahari learn to build — through hands-on programs, peer mentorship and the biggest student hackathon in eastern Nepal.',
       JSON.stringify([
