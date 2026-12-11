@@ -151,7 +151,22 @@ const FeatureSection = ({ title, eyebrow, description, action, children }) => (
 );
 
 // --- NEW: Full-screen hero image background ---
-const FullScreenHero = ({ title, subtitle, bgClass, overlayClass, ctaText, ctaLink }) => (
+const FullScreenHero = ({
+  title,
+  subtitle,
+  bgClass,
+  overlayClass,
+  ctaText,
+  ctaLink,
+  statsToShow = [],
+  settings,
+  featured,
+  achievers = [],
+  spotlight,
+  setSpotlight,
+  hackathon,
+  kickoff,
+}) => (
   <div className={cn('relative overflow-hidden', bgClass)}>
     <div className="absolute inset-0 grid-backdrop opacity-50" aria-hidden="true" />
     <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-brand-500/25 blur-[120px]" aria-hidden="true" />
@@ -414,6 +429,14 @@ export default function Home() {
         overlayClass=""
         ctaText="Join the club."
         ctaLink="/signup"
+        statsToShow={statsToShow}
+        settings={settings}
+        featured={featured}
+        achievers={achievers}
+        spotlight={spotlight}
+        setSpotlight={setSpotlight}
+        hackathon={hackathon}
+        kickoff={kickoff}
       />
 
       {/* Marquee */}
