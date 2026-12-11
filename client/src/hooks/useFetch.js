@@ -25,7 +25,7 @@ export default function useFetch(fetcher, deps = [], { immediate = true, initial
     } finally {
       setLoading(false);
     }
-  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  }, deps);
 
   useEffect(() => {
     if (immediate) run();
