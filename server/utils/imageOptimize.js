@@ -5,9 +5,21 @@ import sharp from 'sharp';
 // same. Animated GIFs, SVGs and PDFs are left alone: converting them would
 // drop the animation or the vector data.
 
-const CONVERTIBLE = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const CONVERTIBLE = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/tiff',
+  'image/bmp',
+]);
 
 const WEBP_QUALITY = 92; // high quality; visually the same as the source
+
+// Formats most browsers cannot show must always become WebP, even when the
+// file grows a little. JPEG/PNG/WebP already display, so they keep the
+// original when WebP does not save space.
+const ALWAYS_CONVERT = new Set(['image/avif', 'image/tiff', 'image/bmp']);
 
 /**
  * Turn an image buffer into a smaller WebP buffer without lowering quality.
@@ -28,8 +40,9 @@ export async function optimizeImage(buffer, mimetype) {
       .webp({ quality: WEBP_QUALITY, effort: 6, alphaQuality: 100 })
       .toBuffer();
 
-    // Only use the WebP version when it is actually smaller.
-    if (output.length >= buffer.length) {
+    // Only use the WebP version when it is smaller, unless the source format
+    // cannot be shown in a browser.
+    if (output.length >= buffer.length && !ALWAYS_CONVERT.has(mimetype)) {
       return { buffer, mimetype, ext: null };
     }
 
