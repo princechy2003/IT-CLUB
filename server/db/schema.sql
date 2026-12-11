@@ -251,6 +251,15 @@ CREATE TABLE IF NOT EXISTS settings (
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Anonymous page visits for the admin analytics dashboard
+CREATE TABLE IF NOT EXISTS page_views (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  path       VARCHAR(300) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_page_views_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Newsletter subscribers
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

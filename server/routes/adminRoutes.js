@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as admin from '../controllers/adminCtrl.js';
 import * as content from '../controllers/contentCtrl.js';
 import * as report from '../controllers/reportCtrl.js';
+import { analytics } from '../controllers/analyticsCtrl.js';
 import { setCheckIn } from '../controllers/teamCtrl.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { adminOnly } from '../middleware/roleMiddleware.js';
@@ -14,6 +15,7 @@ const router = Router();
 router.use(protect, adminOnly);
 
 router.get('/stats', admin.stats);
+router.get('/analytics', analytics);
 
 router.get('/users', admin.listUsers);
 router.patch('/users/:id', admin.updateUser);

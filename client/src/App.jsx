@@ -4,6 +4,7 @@ import PublicLayout from './components/layout/PublicLayout';
 import DashboardShell from './components/layout/DashboardShell';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import VisitTracker from './components/layout/VisitTracker';
 import CommandPalette from './components/ui/CommandPalette';
 
 import Home from './pages/public/Home';
@@ -38,6 +39,7 @@ import JudgeScoring from './pages/judge/Scoring';
 
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminAnalytics from './pages/admin/AdminAnalytics';
 import AdminHackathon from './pages/admin/AdminHackathon';
 import AdminEvents from './pages/admin/AdminEvents';
 import AdminTeams from './pages/admin/AdminTeams';
@@ -56,6 +58,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <VisitTracker />
       <CommandPalette />
       <FeedbackWidget />
       <Routes>
@@ -125,6 +128,7 @@ export default function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="hackathon" element={<AdminHackathon />} />
           <Route path="events" element={<AdminEvents />} />
           <Route path="teams" element={<AdminTeams />} />

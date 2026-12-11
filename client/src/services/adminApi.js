@@ -2,6 +2,7 @@ import api, { unwrap } from './api';
 
 export const adminApi = {
   stats: () => unwrap(api.get('/admin/stats')),
+  analytics: (params = {}) => unwrap(api.get('/admin/analytics', { params })),
 
   users: (params = {}) => unwrap(api.get('/admin/users', { params })),
   updateUser: (id, payload) => unwrap(api.patch(`/admin/users/${id}`, payload)),

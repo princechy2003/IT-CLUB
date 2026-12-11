@@ -104,6 +104,7 @@ export const ADMIN_NAV = [
   { to: '/admin/judges', label: 'Judges', icon: 'Gavel', group: 'Hackfest wing' },
   { to: '/admin/leaderboard', label: 'Leaderboard', icon: 'BarChart3', group: 'Hackfest wing' },
 
+  { to: '/admin/analytics', label: 'Analytics', icon: 'TrendingUp', group: 'Content wing' },
   { to: '/admin/content', label: 'Site content', icon: 'LayoutPanelTop', group: 'Content wing' },
   { to: '/admin/events', label: 'Events', icon: 'CalendarDays', group: 'Content wing' },
   { to: '/admin/announcements', label: 'Announcements', icon: 'Megaphone', group: 'Content wing' },
