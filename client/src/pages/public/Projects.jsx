@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github, Globe, Rocket, Sparkles } from 'lucide-react';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import Button from '../../components/ui/Button';
 import ProjectDetailModal from '../../components/projects/ProjectDetailModal';
 import useHackathon from '../../hooks/useHackathon';
 import { visibleItems } from '../../utils/constants';
+import { DEMO_IMAGES, demoImage } from '../../utils/demoImages';
 
 const FALLBACK_PROJECTS = [
   {
@@ -75,23 +76,12 @@ export default function Projects() {
             <Reveal key={`${project.title}-${index}`} delay={index * 0.04}>
               <article className="panel panel-hover group flex h-full flex-col overflow-hidden">
                 <div className="relative h-36 overflow-hidden border-b border-white/[0.06] bg-gradient-to-br from-brand-500/18 via-ink-700 to-accent-500/12">
-                  {project.cover_url ? (
-                    <img
-                      src={project.cover_url}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <>
-                      <div className="absolute inset-0 grid-backdrop opacity-70" aria-hidden="true" />
-                      <span className="relative grid h-full place-items-center">
-                        <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/10 bg-ink-800/80 text-brand-300">
-                          <Code2 size={22} />
-                        </span>
-                      </span>
-                    </>
-                  )}
+                  <img
+                    src={project.cover_url || demoImage(DEMO_IMAGES.projects, index)}
+                    alt={project.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
                   {project.year && (
                     <span className="absolute right-3 top-3 rounded-full bg-ink-800/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-400">
                       {project.year}

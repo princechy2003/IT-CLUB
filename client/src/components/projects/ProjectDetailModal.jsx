@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Code2, ExternalLink, Github, Globe, RefreshCw } from 'lucide-react';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
+import { DEMO_IMAGES } from '../../utils/demoImages';
 
 /**
  * Full project showcase. The live demo runs inside an iframe so a visitor can
@@ -24,13 +25,11 @@ export default function ProjectDetailModal({ project, onClose }) {
     >
       {project && (
         <div className="space-y-5">
-          {project.cover_url && (
-            <img
-              src={project.cover_url}
-              alt={project.title}
-              className="max-h-64 w-full rounded-xl border border-white/10 object-cover"
-            />
-          )}
+          <img
+            src={project.cover_url || DEMO_IMAGES.projects[0]}
+            alt={project.title}
+            className="max-h-64 w-full rounded-xl border border-white/10 object-cover"
+          />
 
           {project.summary && (
             <p className="text-[15px] font-medium leading-relaxed text-slate-200">{project.summary}</p>

@@ -10,6 +10,7 @@ import { ErrorState, PageLoader } from '../../components/ui/Feedback';
 import eventApi from '../../services/eventApi';
 import { apiError } from '../../services/api';
 import { formatDate, formatDateTime, formatTime } from '../../utils/formatters';
+import { DEMO_IMAGES, demoImage } from '../../utils/demoImages';
 
 export default function EventDetail() {
   const { slug } = useParams();
@@ -68,13 +69,11 @@ export default function EventDetail() {
 
       <Section className="grid gap-10 lg:grid-cols-[1.6fr_0.9fr]">
         <div>
-          {event.cover_url && (
-            <img
-              src={event.cover_url}
-              alt={event.title}
-              className="mb-8 w-full rounded-2xl border border-white/10 object-cover"
-            />
-          )}
+          <img
+            src={event.cover_url || demoImage(DEMO_IMAGES.events, event.id)}
+            alt={event.title}
+            className="mb-8 max-h-80 w-full rounded-2xl border border-white/10 object-cover"
+          />
           <div className="prose-kitc max-w-none whitespace-pre-line">{event.description || 'Details will be published soon.'}</div>
 
           {event.tags?.length > 0 && (

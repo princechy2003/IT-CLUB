@@ -2,7 +2,7 @@ import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
-import { query, closeDB, getPool, isSqlite } from '../config/db.js';
+import { query, closeDB, getPool } from '../config/db.js';
 import { toSqlDateTime } from '../utils/helpers.js';
 
 const daysFromNow = (days, hour = 10) => {
@@ -14,16 +14,53 @@ const daysFromNow = (days, hour = 10) => {
 
 const hash = (password) => bcrypt.hash(password, 12);
 
+// Demo photos from Unsplash, so a fresh database shows a complete site.
+// Admins can replace any of them from the panel.
+const photo = (id, w = 1200) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
+const DEMO = {
+  wings: [
+    photo('1540575467063-178a50c2df87'),
+    photo('1552664730-d307ca884978'),
+    photo('1517694712202-14dd9538aa97'),
+    photo('1531482615713-2afd69097998'),
+  ],
+  moments: [
+    photo('1517048676732-d65bc937f952'),
+    photo('1498050108023-c5249f4df085'),
+    photo('1519389950473-47ba0277781c'),
+  ],
+  projects: [
+    photo('1516321318423-f06f85e504b3'),
+    photo('1503676260728-1c00da094a0b'),
+    photo('1531403009284-440f080d1e12'),
+    photo('1573164713988-8665fc963095'),
+    photo('1522071820081-009f0129c71c'),
+    photo('1498050108023-c5249f4df085'),
+  ],
+  events: [
+    photo('1540575467063-178a50c2df87'),
+    photo('1504384308090-c894fdcc538d'),
+    photo('1517694712202-14dd9538aa97'),
+    photo('1523240795612-9a054b0db644'),
+    photo('1552664730-d307ca884978'),
+  ],
+  people: [
+    photo('1500648767791-00dcc994a43e', 400),
+    photo('1494790108377-be9c29b29330', 400),
+    photo('1507003211169-0a1dd7228f2d', 400),
+    photo('1438761681033-6461ffad8d80', 400),
+    photo('1506794778202-cad84cf45f1d', 400),
+    photo('1544005313-94ddf0286df2', 400),
+  ],
+};
+
 const TABLES = [
   'scores', 'judges', 'submissions', 'team_members', 'teams', 'announcements',
   'contacts', 'events', 'hackathons', 'settings', 'users',
 ];
 
 const clear = async () => {
-  if (isSqlite()) {
-    for (const table of TABLES) await query(`DELETE FROM ${table}`);
-    return;
-  }
   await query('SET FOREIGN_KEY_CHECKS = 0');
   for (const table of TABLES) {
     await query(`TRUNCATE TABLE \`${table}\``);
@@ -115,40 +152,40 @@ Since our founding the club has grown into one of the most active tech communiti
           program: 'BSc CSIT · 4th semester',
           achievement: 'Winner — KITC Hackfest 2025 with Team ByteForge',
           year: '2025',
-          photo_url: '',
+          photo_url: DEMO.people[0],
         },
         {
           name: 'Sneha Rai',
           program: 'BBA · 2nd year',
           achievement: 'Built "Padhai" — a Nepali exam-prep app used by 900+ students',
           year: '2025',
-          photo_url: '',
+          photo_url: DEMO.people[1],
         },
         {
           name: 'Rohan Karki',
           program: 'BCA · 6th semester',
           achievement: 'Selected for the Nepal Tech Collective student fellowship',
           year: '2024',
-          photo_url: '',
+          photo_url: DEMO.people[2],
         },
       ]),
       JSON.stringify([
         {
           title: 'KITC Hackfest 2025',
           caption: '36 hours, 42 teams and one very crowded lab.',
-          image_url: '',
+          image_url: DEMO.moments[0],
           date: 'Nov 2025',
         },
         {
           title: 'React bootcamp',
           caption: 'Four weekends of building, shipping and code review.',
-          image_url: '',
+          image_url: DEMO.moments[1],
           date: 'Aug 2025',
         },
         {
           title: 'Open source sprint',
           caption: 'First pull requests merged by first-year students.',
-          image_url: '',
+          image_url: DEMO.moments[2],
           date: 'Jun 2025',
         },
       ]),
@@ -161,7 +198,7 @@ Since our founding the club has grown into one of the most active tech communiti
           href: '/hackfest',
           tone: 'crimson',
           logo: 'crimson',
-          image_url: '',
+          image_url: DEMO.wings[0],
         },
         {
           name: 'KITC Graphic Design Jam',
@@ -171,7 +208,7 @@ Since our founding the club has grown into one of the most active tech communiti
           href: '/events',
           tone: 'navy',
           logo: 'midnight',
-          image_url: '',
+          image_url: DEMO.wings[1],
         },
         {
           name: 'KITC Code Sprint',
@@ -181,7 +218,7 @@ Since our founding the club has grown into one of the most active tech communiti
           href: '/events',
           tone: 'green',
           logo: 'forest',
-          image_url: '',
+          image_url: DEMO.wings[2],
         },
         {
           name: 'KITC Build Bootcamp',
@@ -191,7 +228,7 @@ Since our founding the club has grown into one of the most active tech communiti
           href: '/programs',
           tone: 'violet',
           logo: 'royal',
-          image_url: '',
+          image_url: DEMO.wings[3],
         },
       ]),
       JSON.stringify([
@@ -200,7 +237,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'President',
           department: 'BSc CSIT · 4th semester',
           bio: 'Leads the club, hosts Hackfest and still reviews pull requests at midnight.',
-          photo_url: '',
+          photo_url: DEMO.people[0],
           instagram: '',
           github: '',
           linkedin: '',
@@ -210,7 +247,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'Vice president',
           department: 'BSc CSIT · 4th semester',
           bio: 'Keeps programs running with campuses across Sunsari.',
-          photo_url: '',
+          photo_url: DEMO.people[1],
           instagram: '',
           github: '',
           linkedin: '',
@@ -220,7 +257,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'Technical lead',
           department: 'BCA · 6th semester',
           bio: 'Runs the build nights and keeps the club GitHub alive.',
-          photo_url: '',
+          photo_url: DEMO.people[2],
           instagram: '',
           github: '',
           linkedin: '',
@@ -230,7 +267,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'Design lead',
           department: 'BBA · 2nd year',
           bio: 'Turns briefs into posters, decks and interfaces the rest of campus copies.',
-          photo_url: '',
+          photo_url: DEMO.people[3],
           instagram: '',
           github: '',
           linkedin: '',
@@ -240,7 +277,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'Events lead',
           department: 'BCA · 4th semester',
           bio: 'Plans the calendar, the logistics and the food that keeps teams awake.',
-          photo_url: '',
+          photo_url: DEMO.people[4],
           instagram: '',
           github: '',
           linkedin: '',
@@ -250,7 +287,7 @@ Since our founding the club has grown into one of the most active tech communiti
           role: 'Outreach & media',
           department: 'BBS · 3rd year',
           bio: 'Runs the club socials and brings sponsors to the table.',
-          photo_url: '',
+          photo_url: DEMO.people[5],
           instagram: '',
           github: '',
           linkedin: '',
@@ -267,7 +304,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['React Native', 'Firebase'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[0],
         },
         {
           title: 'Itahari Waste Map',
@@ -279,7 +316,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['React', 'Node.js', 'MySQL', 'Leaflet'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[1],
         },
         {
           title: 'KITC Club Portal',
@@ -291,7 +328,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['React', 'Express', 'MySQL', 'JWT'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[2],
         },
         {
           title: 'Bazar Bhav',
@@ -303,7 +340,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['Flutter', 'Dart', 'Firebase'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[3],
         },
         {
           title: 'CodeSathi',
@@ -315,7 +352,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['Node.js', 'GitHub API'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[4],
         },
         {
           title: 'BusKit',
@@ -327,7 +364,7 @@ Since our founding the club has grown into one of the most active tech communiti
           stack: ['React', 'Socket.IO', 'Node.js'],
           repo_url: '',
           demo_url: '',
-          cover_url: '',
+          cover_url: DEMO.projects[5],
         },
       ]),
     ]
@@ -429,6 +466,7 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       venue: 'Kasturi College Computer Lab 2',
       mode: 'offline',
       featured: 1,
+      cover: DEMO.events[0],
       tags: ['React', 'TailwindCSS', 'Frontend'],
     },
     {
@@ -440,6 +478,7 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       venue: 'Seminar Hall, Kasturi College',
       mode: 'offline',
       featured: 1,
+      cover: DEMO.events[1],
       tags: ['AI', 'LLM', 'Productivity'],
     },
     {
@@ -451,6 +490,7 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       venue: 'Online — Discord',
       mode: 'online',
       featured: 0,
+      cover: DEMO.events[2],
       tags: ['Git', 'Open Source', 'Community'],
     },
     {
@@ -462,6 +502,7 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       venue: 'Kasturi College Art Room',
       mode: 'offline',
       featured: 0,
+      cover: DEMO.events[3],
       tags: ['Design', 'Figma', 'UX'],
     },
     {
@@ -473,6 +514,7 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       venue: 'Cafe Itahari Central',
       mode: 'offline',
       featured: 0,
+      cover: DEMO.events[4],
       tags: ['Community', 'Networking'],
     },
   ];
@@ -483,15 +525,16 @@ Bring a team, pick a track, and spend two days building with mentors from Nepal'
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
     await query(
-      `INSERT INTO events (title, slug, summary, description, category, start_at, end_at, venue, mode,
+      `INSERT INTO events (title, slug, summary, description, category, cover_url, start_at, end_at, venue, mode,
         registration_url, capacity, status, is_featured, tags, created_by)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [
         event.title,
         slug,
         event.summary,
         `${event.summary}\n\nThis session is organised by KITC — Kasturi IT Club and is open to all students of Kasturi College and neighbouring campuses. Bring a laptop if you have one; lab machines are available for those who do not.\n\nWhat you will walk away with:\n\n- A working project you can show in your portfolio\n- Notes and starter templates from the mentors\n- A certificate of participation\n\nSeats are limited, so reserve early. Members get priority registration.`,
         event.category,
+        event.cover,
         event.start,
         event.end,
         event.venue,

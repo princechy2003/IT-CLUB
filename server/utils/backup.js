@@ -1,25 +1,20 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { isSqlite, sqliteFile } from '../config/db.js';
 
 /**
- * Repeatable database backup.
- *
- * - SQLite deploy: copies the live database file (and removes pause for WAL).
- * - MySQL: runs mysqldump, as before.
+ * Repeatable MySQL backup: runs mysqldump into a timestamped .sql file.
  *
  * `runBackup` is safe to call by hand (`npm run db:backup`) and from the
  * in-process schedule that server.js starts.
  */
 
 export const backupDir = () =>
-  process.env.BACKUP_DIR ||
-  path.resolve(process.env.DATA_DIR || path.resolve(process.cwd(), 'data'), 'backups');
+  process.env.BACKUP_DIR || path.resolve(process.env.DATA_DIR || path.resolve(process.cwd(), 'backups'));
 
 export const backupName = (date = new Date()) => {
   const stamp = date.toISOString().replace(/[:.]/g, '-');
-  return isSqlite() ? `kitc-${stamp}.sqlite` : `kitc-${stamp}.sql`;
+  return `kitc-${stamp}.sql`;
 };
 
 /** Keep the newest `keep` files, delete older ones. Returns the kept paths. */
@@ -32,7 +27,7 @@ export const pruneBackups = async (dir, keep = 14) => {
   }
 
   const files = names
-    .filter((name) => /^kitc-.*\.(sqlite|sql)$/.test(name))
+    .filter((name) => /^kitc-.*\.sql$/.test(name))
     .sort()
     .reverse();
 
@@ -41,15 +36,6 @@ export const pruneBackups = async (dir, keep = 14) => {
     await fs.unlink(path.join(dir, name)).catch(() => {});
   }
   return kept.map((name) => path.join(dir, name));
-};
-
-const copySqlite = async (target) => {
-  const source = sqliteFile();
-  if (!(await fs.stat(source).catch(() => null))) {
-    throw new Error(`SQLite database not found at ${source}`);
-  }
-  await fs.copyFile(source, target);
-  return target;
 };
 
 const dumpMysql = (file) =>
@@ -92,8 +78,7 @@ export const runBackup = async ({ now = new Date(), keep } = {}) => {
   await fs.mkdir(dir, { recursive: true });
 
   const file = path.join(dir, backupName(now));
-  if (isSqlite()) await copySqlite(file);
-  else await dumpMysql(file);
+  await dumpMysql(file);
 
   const retention = Number(keep ?? process.env.BACKUP_KEEP ?? 14) || 14;
   await pruneBackups(dir, retention);
@@ -103,7 +88,7 @@ export const runBackup = async ({ now = new Date(), keep } = {}) => {
 };
 
 /**
- * Start the daily backup loop. The first copy runs shortly after boot, then
+ * Start the daily backup loop. The first dump runs shortly after boot, then
  * once every BACKUP_INTERVAL_HOURS (default 24).
  */
 export const startBackupSchedule = (log = console) => {

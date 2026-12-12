@@ -1,4 +1,4 @@
-import { query, queryOne, isSqlite } from '../config/db.js';
+import { query, queryOne } from '../config/db.js';
 
 /**
  * In-app workshop registration. Events already have seats (capacity); this
@@ -7,46 +7,25 @@ import { query, queryOne, isSqlite } from '../config/db.js';
 const EventRegistration = {
   /** Create the table on boot so an existing database keeps working. */
   async ensureTable() {
-    if (isSqlite()) {
-      await query(
-        `CREATE TABLE IF NOT EXISTS event_registrations (
-          id             INTEGER PRIMARY KEY AUTOINCREMENT,
-          event_id       INTEGER NOT NULL REFERENCES events (id) ON DELETE CASCADE,
-          user_id        INTEGER REFERENCES users (id) ON DELETE SET NULL,
-          name           TEXT NOT NULL,
-          email          TEXT NOT NULL,
-          phone          TEXT,
-          college        TEXT,
-          status         TEXT NOT NULL DEFAULT 'confirmed',
-          checked_in_at  TEXT,
-          created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          UNIQUE (event_id, email)
-        )`
-      );
-      await query(
-        'CREATE INDEX IF NOT EXISTS idx_event_regs_event ON event_registrations (event_id)'
-      );
-    } else {
-      await query(
-        `CREATE TABLE IF NOT EXISTS event_registrations (
-          id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-          event_id       BIGINT UNSIGNED NOT NULL,
-          user_id        BIGINT UNSIGNED DEFAULT NULL,
-          name           VARCHAR(120) NOT NULL,
-          email          VARCHAR(190) NOT NULL,
-          phone          VARCHAR(30) DEFAULT NULL,
-          college        VARCHAR(160) DEFAULT NULL,
-          status         VARCHAR(20) NOT NULL DEFAULT 'confirmed',
-          checked_in_at  DATETIME DEFAULT NULL,
-          created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          PRIMARY KEY (id),
-          UNIQUE KEY uq_event_registration_email (event_id, email),
-          KEY idx_event_regs_event (event_id),
-          CONSTRAINT fk_event_regs_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
-          CONSTRAINT fk_event_regs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
-      );
-    }
+    await query(
+      `CREATE TABLE IF NOT EXISTS event_registrations (
+        id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        event_id       BIGINT UNSIGNED NOT NULL,
+        user_id        BIGINT UNSIGNED DEFAULT NULL,
+        name           VARCHAR(120) NOT NULL,
+        email          VARCHAR(190) NOT NULL,
+        phone          VARCHAR(30) DEFAULT NULL,
+        college        VARCHAR(160) DEFAULT NULL,
+        status         VARCHAR(20) NOT NULL DEFAULT 'confirmed',
+        checked_in_at  DATETIME DEFAULT NULL,
+        created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uq_event_registration_email (event_id, email),
+        KEY idx_event_regs_event (event_id),
+        CONSTRAINT fk_event_regs_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
+        CONSTRAINT fk_event_regs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+    );
   },
 
   async findForEventEmail(eventId, email) {

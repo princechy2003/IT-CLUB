@@ -66,7 +66,7 @@ events, announcements, leaderboard and club copy — is stored in MySQL and mana
 - **Newsletter** at Admin → Newsletter: subscriber list, CSV export, email preview, test send, campaign send and unsubscribe links.
 - **Analytics** at Admin → Analytics: visits, signups and teams per day, most visited pages and event interest.
 
-See [`next-step.md`](next-step.md) for the ranked roadmap, and `file.sql` for a complete importable dump of the database (schema + demo data).
+See [`next-step.md`](next-step.md) for the ranked roadmap, and `file.sql` for a complete importable MySQL dump of the database (schema + demo data).
 
 **Platform**
 - JWT access tokens (15 min) + rotating httpOnly refresh tokens (7 days, `refresh_version` revocation).
@@ -205,8 +205,7 @@ The Vite dev server proxies `/api` → `http://localhost:5000`, so no CORS setup
 | `CLOUDINARY_CLOUD_NAME` `CLOUDINARY_API_KEY` `CLOUDINARY_API_SECRET` | Image hosting (optional; local disk fallback) |
 | `SEED_ADMIN_NAME` `SEED_ADMIN_EMAIL` `SEED_ADMIN_PASSWORD` | Credentials created by `npm run db:seed` |
 | `CONTACT_INBOX` | Optional override for the contact-form recipient |
-| `DATA_DIR` | Folder that holds `kitc.sqlite` and the `backups/` folder on SQLite deploys |
-| `BACKUP_DIR` | Optional backup folder (default `DATA_DIR/backups`) |
+| `BACKUP_DIR` | Folder for the `mysqldump` files (default `./backups`, or `DATA_DIR/backups` when `DATA_DIR` is set) |
 | `BACKUP_KEEP` | Number of backups to keep (default 14) |
 | `BACKUP_INTERVAL_HOURS` | Daily backup interval (default 24); `BACKUP_DISABLED=1` turns it off |
 | `NEWSLETTER_SECRET` | Optional secret for unsubscribe links (falls back to the JWT secret) |
@@ -336,11 +335,9 @@ average, breaking ties by submission time. Re-scoring updates the average automa
 **Cookies in production** are issued with `Secure; SameSite=None`; both sites must be HTTPS and the frontend
 origin must be listed in `CLIENT_URL`.
 
-**Data + backups.** Keep `DATA_DIR` on a persistent volume. The server copies the SQLite file to
-`DATA_DIR/backups` shortly after boot and then every `BACKUP_INTERVAL_HOURS`, keeping the newest 14 copies.
-Run `npm run db:backup` for a copy on demand. A redeploy must mount the same `DATA_DIR`; the deploy
-package never contains `data/`, so it cannot overwrite the live database. Test a restore by copying a
-backup file over `kitc.sqlite` with the server stopped.
+**Data + backups.** The database is MySQL only. The server runs `mysqldump` into `BACKUP_DIR` shortly
+after boot, then every `BACKUP_INTERVAL_HOURS`, keeping the newest 14 files. Run `npm run db:backup`
+for a copy on demand. Restore with `mysql -u USER -p DB_NAME < kitc-<stamp>.sql`.
 
 ---
 

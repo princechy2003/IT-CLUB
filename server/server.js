@@ -1,7 +1,6 @@
 import 'dotenv/config';
-import { randomBytes } from 'node:crypto';
 import app from './app.js';
-import { connectDB, closeDB, isSqlite } from './config/db.js';
+import { connectDB, closeDB } from './config/db.js';
 import PageView from './models/PageView.js';
 import EventRegistration from './models/EventRegistration.js';
 import Feedback from './models/Feedback.js';
@@ -13,15 +12,9 @@ const PORT = Number(process.env.PORT) || 5000;
 const required = ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
-  if (isSqlite()) {
-    // Single-process demo deploy with no settings: keep it running, but say so.
-    for (const key of missing) process.env[key] = randomBytes(32).toString('hex');
-    console.warn(`[boot] No ${missing.join(', ')} set: generated temporary secrets. Sessions end on restart.`);
-  } else {
-    console.error(`[boot] Missing required environment variables: ${missing.join(', ')}`);
-    console.error('[boot] Copy server/.env.example to server/.env and set them.');
-    process.exit(1);
-  }
+  console.error(`[boot] Missing required environment variables: ${missing.join(', ')}`);
+  console.error('[boot] Copy server/.env.example to server/.env and set them.');
+  process.exit(1);
 }
 
 const start = async () => {
@@ -41,8 +34,7 @@ const start = async () => {
     console.log(`[boot] KITC API listening on http://localhost:${PORT}/api`);
   });
 
-  // A copy of the database shortly after boot, then daily. DATA_DIR lives on a
-  // mounted volume, so a redeploy does not replace the existing database file.
+  // A mysqldump copy of the database shortly after boot, then daily.
   startBackupSchedule();
 
   const shutdown = async (signal) => {

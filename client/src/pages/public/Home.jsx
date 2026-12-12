@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
-  Camera,
   CalendarDays,
   Code2,
   GraduationCap,
@@ -34,6 +33,7 @@ import useCountUp from '../../hooks/useCountUp';
 import eventApi from '../../services/eventApi';
 import hackApi from '../../services/hackApi';
 import { formatDate } from '../../utils/formatters';
+import { DEMO_IMAGES, demoImage } from '../../utils/demoImages';
 
 const FALLBACK_ACHIEVERS = [
   {
@@ -57,9 +57,24 @@ const FALLBACK_ACHIEVERS = [
 ];
 
 const FALLBACK_MOMENTS = [
-  { title: 'KITC Hackfest', caption: '36 hours, 42 teams and one very crowded lab.', date: 'Nov 2025' },
-  { title: 'React bootcamp', caption: 'Four weekends of building, shipping and code review.', date: 'Aug 2025' },
-  { title: 'Open source sprint', caption: 'First pull requests merged by first-year students.', date: 'Jun 2025' },
+  {
+    title: 'KITC Hackfest',
+    caption: '36 hours, 42 teams and one very crowded lab.',
+    date: 'Nov 2025',
+    image_url: DEMO_IMAGES.moments[0],
+  },
+  {
+    title: 'React bootcamp',
+    caption: 'Four weekends of building, shipping and code review.',
+    date: 'Aug 2025',
+    image_url: DEMO_IMAGES.moments[1],
+  },
+  {
+    title: 'Open source sprint',
+    caption: 'First pull requests merged by first-year students.',
+    date: 'Jun 2025',
+    image_url: DEMO_IMAGES.moments[2],
+  },
 ];
 
 // Event wings — the club's flagship events, each with its own colour, mark and crowd.
@@ -81,6 +96,7 @@ const FALLBACK_WINGS = [
     href: '/hackfest',
     tone: 'crimson',
     logo: 'crimson',
+    image_url: DEMO_IMAGES.wings[0],
   },
   {
     name: 'KITC Graphic Design Jam',
@@ -90,6 +106,7 @@ const FALLBACK_WINGS = [
     href: '/events',
     tone: 'navy',
     logo: 'midnight',
+    image_url: DEMO_IMAGES.wings[1],
   },
   {
     name: 'KITC Code Sprint',
@@ -99,6 +116,7 @@ const FALLBACK_WINGS = [
     href: '/events',
     tone: 'green',
     logo: 'forest',
+    image_url: DEMO_IMAGES.wings[2],
   },
   {
     name: 'KITC Build Bootcamp',
@@ -108,6 +126,7 @@ const FALLBACK_WINGS = [
     href: '/programs',
     tone: 'violet',
     logo: 'royal',
+    image_url: DEMO_IMAGES.wings[3],
   },
 ];
 
@@ -297,7 +316,11 @@ const FullScreenHero = ({
           {featured && (
             <motion.div key={featured.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
               <div className="mt-5 flex items-center gap-4">
-                <Avatar name={featured.name} src={featured.photo_url || undefined} size="lg" />
+                <Avatar
+                  name={featured.name}
+                  src={featured.photo_url || demoImage(DEMO_IMAGES.team, spotlight)}
+                  size="lg"
+                />
                 <div className="min-w-0">
                   <h2 className="truncate font-display text-xl font-bold text-white">{featured.name}</h2>
                   <p className="truncate text-[13px] text-slate-400">{featured.program}</p>
@@ -471,16 +494,13 @@ export default function Home() {
                     to={wing.href || '/events'}
                     className="group relative flex h-full min-h-[260px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-900 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand-500/30 hover:shadow-glow"
                   >
-                    {wing.image_url ? (
-                      <img
-                        src={wing.image_url}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className={cn('absolute inset-0 bg-gradient-to-br', tone.bg)} aria-hidden="true" />
-                    )}
+                    <div className={cn('absolute inset-0 bg-gradient-to-br', tone.bg)} aria-hidden="true" />
+                    <img
+                      src={wing.image_url || demoImage(DEMO_IMAGES.wings, index)}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      loading="lazy"
+                    />
 
                     <img
                       src={wingLogoFor(wing)}
@@ -535,7 +555,16 @@ export default function Home() {
           <div className="grid gap-4 md:grid-cols-3">
             {projects.slice(0, 3).map((project, index) => (
               <Reveal key={`${project.title}-${index}`} delay={index * 0.05}>
-                <Link to="/projects" className="group panel panel-hover flex h-full flex-col p-6">
+                <Link to="/projects" className="group panel panel-hover flex h-full flex-col overflow-hidden">
+                  <div className="relative h-32 overflow-hidden border-b border-white/[0.06]">
+                    <img
+                      src={project.cover_url || demoImage(DEMO_IMAGES.projects, index)}
+                      alt=""
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-center justify-between">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-500/12 text-brand-300">
                       <Code2 size={18} />
@@ -562,6 +591,7 @@ export default function Home() {
                   <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[12px] font-semibold text-brand-600 transition group-hover:gap-2">
                     See the showcase <ArrowUpRight size={13} />
                   </span>
+                  </div>
                 </Link>
               </Reveal>
             ))}
@@ -706,21 +736,12 @@ export default function Home() {
                     className="absolute inset-0 z-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                   />
                   <div className="relative h-44 overflow-hidden bg-gradient-to-br from-brand-500/20 via-ink-700 to-accent-500/10">
-                    {moment.image_url ? (
-                      <img
-                        src={moment.image_url}
-                        alt={moment.title}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <>
-                        <div className="absolute inset-0 grid-backdrop opacity-70" aria-hidden="true" />
-                        <span className="relative grid h-full place-items-center text-white/15">
-                          <Camera size={38} />
-                        </span>
-                      </>
-                    )}
+                    <img
+                      src={moment.image_url || demoImage(DEMO_IMAGES.moments, index)}
+                      alt={moment.title}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
                   </div>
                   <figcaption className="p-5">
                     <div className="flex items-center justify-between gap-3">
@@ -803,20 +824,14 @@ export default function Home() {
       >
         {activeMoment && (
           <div className="space-y-4">
-            {activeMoment.image_url ? (
-              <img
-                src={activeMoment.image_url}
-                alt={activeMoment.title}
-                className="max-h-80 w-full rounded-xl border border-white/10 object-cover"
-              />
-            ) : (
-              <div className="grid h-52 place-items-center rounded-xl border border-dashed border-white/10 text-slate-600">
-                <div className="text-center">
-                  <Camera size={32} className="mx-auto" />
-                  <p className="mt-2 text-[11.5px] text-slate-500">No photo added for this moment yet.</p>
-                </div>
-              </div>
-            )}
+            <img
+              src={
+                activeMoment.image_url ||
+                demoImage(DEMO_IMAGES.moments, moments.indexOf(activeMoment))
+              }
+              alt={activeMoment.title}
+              className="max-h-80 w-full rounded-xl border border-white/10 object-cover"
+            />
             {activeMoment.caption && (
               <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-300">
                 {activeMoment.caption}

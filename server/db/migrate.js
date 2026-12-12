@@ -3,7 +3,6 @@ import mysql from 'mysql2/promise';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isSqlite, getSqliteHandle, closeDB } from '../config/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RESET = process.argv.includes('--reset');
@@ -26,19 +25,6 @@ const TABLES = [
 ];
 
 const run = async () => {
-  if (isSqlite()) {
-    const db = await getSqliteHandle();
-    if (RESET) {
-      console.log('[migrate] dropping existing tables…');
-      for (const table of TABLES) db.exec(`DROP TABLE IF EXISTS ${table}`);
-    }
-    const sqliteSql = await fs.readFile(path.join(__dirname, 'schema.sqlite.sql'), 'utf8');
-    db.exec(sqliteSql);
-    console.log('[migrate] SQLite schema ready');
-    await closeDB();
-    return;
-  }
-
   const dbName = process.env.DB_NAME || 'kitc_hackfest';
   const base = {
     host: process.env.DB_HOST || '127.0.0.1',

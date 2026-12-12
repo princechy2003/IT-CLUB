@@ -1,9 +1,9 @@
 import { Github, Instagram, Linkedin, Sparkles, UserPlus, Users } from 'lucide-react';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import Button from '../../components/ui/Button';
-import Avatar from '../../components/ui/Avatar';
 import useHackathon from '../../hooks/useHackathon';
 import { visibleItems } from '../../utils/constants';
+import { DEMO_IMAGES, demoImage } from '../../utils/demoImages';
 
 const FALLBACK_TEAM = [
   {
@@ -99,16 +99,12 @@ export default function Team() {
             <Reveal key={`${member.name}-${index}`} delay={index * 0.04}>
               <article className="panel panel-hover flex h-full flex-col p-6">
                 <div className="flex items-start gap-4">
-                  {member.photo_url ? (
-                    <img
-                      src={member.photo_url}
-                      alt={member.name}
-                      className="h-14 w-14 shrink-0 rounded-2xl border border-white/10 object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <Avatar name={member.name} size="lg" />
-                  )}
+                  <img
+                    src={member.photo_url || demoImage(DEMO_IMAGES.team, index)}
+                    alt={member.name}
+                    className="h-14 w-14 shrink-0 rounded-2xl border border-white/10 object-cover"
+                    loading="lazy"
+                  />
                   <div className="min-w-0">
                     <h2 className="truncate font-display text-base font-semibold text-white">{member.name}</h2>
                     {member.role && (

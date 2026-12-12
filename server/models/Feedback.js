@@ -1,4 +1,4 @@
-import { query, isSqlite } from '../config/db.js';
+import { query } from '../config/db.js';
 
 /**
  * Feedback from the on-site widget. It used to be printed to the console and
@@ -7,32 +7,18 @@ import { query, isSqlite } from '../config/db.js';
 const Feedback = {
   /** Create the table on boot so an existing database keeps working. */
   async ensureTable() {
-    if (isSqlite()) {
-      await query(
-        `CREATE TABLE IF NOT EXISTS feedback (
-          id         INTEGER PRIMARY KEY AUTOINCREMENT,
-          rating     TEXT,
-          message    TEXT NOT NULL,
-          page       TEXT,
-          status     TEXT NOT NULL DEFAULT 'new',
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )`
-      );
-      await query('CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at)');
-    } else {
-      await query(
-        `CREATE TABLE IF NOT EXISTS feedback (
-          id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-          rating     VARCHAR(60) DEFAULT NULL,
-          message    TEXT NOT NULL,
-          page       VARCHAR(300) DEFAULT NULL,
-          status     VARCHAR(20) NOT NULL DEFAULT 'new',
-          created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          PRIMARY KEY (id),
-          KEY idx_feedback_created (created_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
-      );
-    }
+    await query(
+      `CREATE TABLE IF NOT EXISTS feedback (
+        id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        rating     VARCHAR(60) DEFAULT NULL,
+        message    TEXT NOT NULL,
+        page       VARCHAR(300) DEFAULT NULL,
+        status     VARCHAR(20) NOT NULL DEFAULT 'new',
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_feedback_created (created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+    );
   },
 
   async create({ rating, message, page }) {

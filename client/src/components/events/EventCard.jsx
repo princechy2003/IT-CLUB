@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import Badge from '../ui/Badge';
 import { formatDate, formatTime } from '../../utils/formatters';
 import cn from '../../utils/cn';
+import { DEMO_IMAGES, demoImage } from '../../utils/demoImages';
 
 const categoryTone = {
   workshop: 'cyan',
@@ -31,21 +32,12 @@ export default function EventCard({ event, featured = false }) {
           featured ? 'sm:w-[42%]' : ''
         )}
       >
-        {event.cover_url ? (
-          <img
-            src={event.cover_url}
-            alt={event.title}
-            className={cn('h-full w-full object-cover transition duration-500 group-hover:scale-105', featured ? 'min-h-[220px]' : 'h-44')}
-            loading="lazy"
-          />
-        ) : (
-          <div className={cn('relative grid place-items-center', featured ? 'min-h-[220px]' : 'h-44')}>
-            <div className="absolute inset-0 grid-backdrop opacity-70" />
-            <span className="relative font-display text-5xl font-bold text-white/15">
-              {String(date.getDate()).padStart(2, '0')}
-            </span>
-          </div>
-        )}
+        <img
+          src={event.cover_url || demoImage(DEMO_IMAGES.events, event.id)}
+          alt={event.title}
+          className={cn('h-full w-full object-cover transition duration-500 group-hover:scale-105', featured ? 'min-h-[220px]' : 'h-44')}
+          loading="lazy"
+        />
         <div className="absolute left-3 top-3">
           <Badge tone={categoryTone[event.category] || 'slate'}>{event.category}</Badge>
         </div>
