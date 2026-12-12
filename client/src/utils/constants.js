@@ -93,15 +93,8 @@ export const NAV_LINKS = [
   { to: '/member-directory', label: 'Member Directory', group: 'Community' },
 ];
 
-// Admin sections sit under four wings. DashboardShell turns each wing into a
-// collapsible group so the sidebar stays short.
-export const ADMIN_WINGS = [
-  { key: 'Hackfest wing', icon: 'Trophy' },
-  { key: 'Content wing', icon: 'LayoutPanelTop' },
-  { key: 'Community wing', icon: 'Users' },
-  { key: 'Site wing', icon: 'Settings' },
-];
-
+// Admin sections with the same `group` sit under one wing. DashboardShell turns
+// each wing into a collapsible group so the sidebar stays short.
 export const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: 'LayoutDashboard' },
 
@@ -111,12 +104,15 @@ export const ADMIN_NAV = [
   { to: '/admin/judges', label: 'Judges', icon: 'Gavel', group: 'Hackfest wing' },
   { to: '/admin/leaderboard', label: 'Leaderboard', icon: 'BarChart3', group: 'Hackfest wing' },
 
+  { to: '/admin/analytics', label: 'Analytics', icon: 'TrendingUp', group: 'Content wing' },
   { to: '/admin/content', label: 'Site content', icon: 'LayoutPanelTop', group: 'Content wing' },
   { to: '/admin/events', label: 'Events', icon: 'CalendarDays', group: 'Content wing' },
   { to: '/admin/announcements', label: 'Announcements', icon: 'Megaphone', group: 'Content wing' },
 
   { to: '/admin/users', label: 'Users', icon: 'UserCog', group: 'Community wing' },
   { to: '/admin/messages', label: 'Messages', icon: 'Inbox', group: 'Community wing' },
+  { to: '/admin/feedback', label: 'Feedback', icon: 'MessageSquareHeart', group: 'Community wing' },
+  { to: '/admin/newsletter', label: 'Newsletter', icon: 'Mail', group: 'Community wing' },
 
   { to: '/admin/settings', label: 'Site settings', icon: 'Settings', group: 'Site wing' },
 ];
@@ -128,6 +124,11 @@ export const PARTICIPANT_NAV = [
 ];
 
 export const isVisible = (item) => item?.visible !== false;
+
+// Saved items hide when the admin switched them off. Sample data shows only
+// when nothing was ever saved for that list.
+export const visibleItems = (list, fallback = []) =>
+  list?.length ? list.filter(isVisible) : fallback;
 
 export const JUDGE_NAV = [
   { to: '/judge', label: 'Scoring queue', icon: 'Gavel' },

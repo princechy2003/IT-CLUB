@@ -4,15 +4,16 @@ import {
   Eye,
   EyeOff,
   FolderKanban,
-  ImagePlus,
   Layers,
   Plus,
   Save,
   Trash2,
   Trophy,
   Users,
+  Wallet,
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
+import ImageField from '../../components/admin/ImageField';
 import Input from '../../components/ui/Input';
 import { PageLoader } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
@@ -117,6 +118,31 @@ const SECTIONS = [
     },
   },
   {
+    key: 'packages',
+    label: 'Sponsor packages',
+    icon: Wallet,
+    hint: 'The price cards on the sponsor packages page.',
+    titleField: 'tier',
+    subtitleField: 'price',
+    commaFields: ['benefits'],
+    fields: [
+      { key: 'tier', label: 'Package name', placeholder: 'Gold Sponsor' },
+      { key: 'price', label: 'Price', placeholder: '₹1,00,000' },
+      { key: 'deadline', label: 'Deadline', placeholder: 'Confirm 14 days before the event' },
+      { key: 'contact', label: 'Contact', placeholder: 'sponsors@kasturicollege.com' },
+      { key: 'note', label: 'Note', as: 'textarea', rows: 2 },
+      {
+        key: 'benefits',
+        label: 'Benefits',
+        as: 'textarea',
+        rows: 4,
+        hint: 'One benefit per line',
+      },
+    ],
+    image: null,
+    empty: { tier: '', price: '', deadline: '', contact: '', note: '', benefits: '', visible: true },
+  },
+  {
     key: 'wings',
     label: 'Event wings',
     icon: Layers,
@@ -162,8 +188,41 @@ const SECTIONS = [
   },
 ];
 
-const commaToList = (value) =>
-  typeof value === 'string' ? value.split(',').map((tech) => tech.trim()).filter(Boolean) : value || [];
+// The API stores comma lists as arrays; the form edits them as text.
+const toForm = (settings) => {
+  const next = { ...settings };
+  SECTIONS.forEach((section) => {
+    next[section.key] = (settings[section.key] || []).map((item) => {
+      const entry = { ...item };
+      (section.commaFields || []).forEach((key) => {
+        entry[key] = Array.isArray(entry[key]) ? entry[key].join(', ') : entry[key] || '';
+      });
+      if (section.key === 'wings' && entry.logo === undefined) entry.logo = wingLogoKey(entry);
+      return entry;
+    });
+  });
+  return next;
+};
+
+const toPayload = (form) => {
+  const payload = { ...form };
+  SECTIONS.forEach((section) => {
+    payload[section.key] = (form[section.key] || []).map((entry) => {
+      const next = { ...entry };
+      (section.commaFields || []).forEach((key) => {
+        next[key] =
+          typeof next[key] === 'string'
+            ? next[key]
+                .split(/[,\n]/)
+                .map((v) => v.trim())
+                .filter(Boolean)
+            : next[key] || [];
+      });
+      return next;
+    });
+  });
+  return payload;
+};
 
 export default function AdminContent() {
   const toast = useToast();
@@ -172,26 +231,12 @@ export default function AdminContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [openHidden, setOpenHidden] = useState([]);
+  const [showHidden, setShowHidden] = useState(false);
 
   useEffect(() => {
     adminApi
       .settings()
-      .then((res) => {
-        const settings = res.data.settings || {};
-        const next = { ...settings };
-        SECTIONS.forEach((section) => {
-          next[section.key] = (settings[section.key] || []).map((item) => {
-            const entry = { ...item };
-            (section.commaFields || []).forEach((key) => {
-              entry[key] = Array.isArray(entry[key]) ? entry[key].join(', ') : entry[key] || '';
-            });
-            if (entry.logo === undefined) entry.logo = wingLogoKey(entry);
-            return entry;
-          });
-        });
-        setForm(next);
-      })
+      .then((res) => setForm(toForm(res.data.settings || {})))
       .catch((error) => toast.error(apiError(error, 'Could not load the site content')))
       .finally(() => setLoading(false));
   }, []);
@@ -211,7 +256,7 @@ export default function AdminContent() {
     setForm((prev) => ({ ...prev, [section.key]: (prev[section.key] || []).filter((_, i) => i !== index) }));
 
   const uploadImage = async (index, file) => {
-    if (!file) return;
+    if (!file || !section.image) return;
     setUploading(true);
     try {
       const res = await adminApi.upload(file, 'site');
@@ -228,29 +273,8 @@ export default function AdminContent() {
     event.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form };
-      SECTIONS.forEach((item) => {
-        payload[item.key] = (form[item.key] || []).map((entry) => {
-          const next = { ...entry };
-          (item.commaFields || []).forEach((key) => {
-            next[key] = commaToList(next[key]);
-          });
-          return next;
-        });
-      });
-      const res = await adminApi.saveSettings(payload);
-      const settings = res.data.settings || {};
-      const next = { ...settings };
-      SECTIONS.forEach((item) => {
-        next[item.key] = (settings[item.key] || []).map((entry) => {
-          const row = { ...entry };
-          (item.commaFields || []).forEach((key) => {
-            row[key] = Array.isArray(row[key]) ? row[key].join(', ') : row[key] || '';
-          });
-          return row;
-        });
-      });
-      setForm(next);
+      const res = await adminApi.saveSettings(toPayload(form));
+      setForm(toForm(res.data.settings || {}));
       toast.success('Site content saved');
     } catch (error) {
       toast.error(apiError(error, 'Could not save the site content'));
@@ -262,12 +286,10 @@ export default function AdminContent() {
   if (loading || !form) return <PageLoader label="Loading site content…" />;
 
   const items = form[section.key] || [];
-  const shown = items.filter(isVisible);
-  const hidden = items.filter((item) => !isVisible(item));
-  const hiddenOpen = openHidden.includes(section.key);
+  const shown = items.map((item, index) => ({ item, index })).filter(({ item }) => isVisible(item));
+  const hidden = items.map((item, index) => ({ item, index })).filter(({ item }) => !isVisible(item));
 
-  const renderCard = (item) => {
-    const index = items.indexOf(item);
+  const renderCard = (item, index) => {
     const onSite = isVisible(item);
     return (
       <div
@@ -328,34 +350,15 @@ export default function AdminContent() {
           ))}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 px-3.5 py-2 text-[12px] text-slate-300 hover:bg-white/[0.06]">
-            <ImagePlus size={14} /> {uploading ? 'Uploading…' : `Upload ${section.image.label.toLowerCase()}`}
-            <input
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={(event) => uploadImage(index, event.target.files?.[0])}
-              disabled={uploading}
-            />
-          </label>
-          {item[section.image.key] && (
-            <>
-              <img
-                src={item[section.image.key]}
-                alt=""
-                className="h-10 rounded-lg border border-white/10 object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => setItem(index, section.image.key, '')}
-                className="text-[11px] text-red-300 hover:underline"
-              >
-                Remove {section.image.label.toLowerCase()}
-              </button>
-            </>
-          )}
-        </div>
+        {section.image && (
+          <ImageField
+            label={section.image.label}
+            value={item[section.image.key] || ''}
+            onChange={(value) => setItem(index, section.image.key, value)}
+            onUpload={(file) => uploadImage(index, file)}
+            uploading={uploading}
+          />
+        )}
       </div>
     );
   };
@@ -382,7 +385,10 @@ export default function AdminContent() {
             <button
               key={item.key}
               type="button"
-              onClick={() => setActive(item.key)}
+              onClick={() => {
+                setActive(item.key);
+                setShowHidden(false);
+              }}
               className={cn(
                 'inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-medium transition',
                 active === item.key
@@ -414,21 +420,20 @@ export default function AdminContent() {
         <div className="mt-4 space-y-3">
           {shown.length === 0 && (
             <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[13px] text-slate-500">
-              Nothing from this section is on the site yet.
+              {hidden.length
+                ? 'Every item here is hidden. Turn one On the site to show it.'
+                : 'Nothing in this section yet. Use Add new to start.'}
             </p>
           )}
-          {shown.map(renderCard)}
+          {shown.map(({ item, index }) => renderCard(item, index))}
         </div>
 
         {hidden.length > 0 && (
           <div className="mt-5 border-t border-white/[0.07] pt-4">
             <button
               type="button"
-              onClick={() =>
-                setOpenHidden((prev) =>
-                  prev.includes(section.key) ? prev.filter((key) => key !== section.key) : [...prev, section.key]
-                )
-              }
+              onClick={() => setShowHidden((prev) => !prev)}
+              aria-expanded={showHidden}
               className="flex w-full items-center justify-between gap-2 text-[12px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
             >
               <span>
@@ -436,7 +441,11 @@ export default function AdminContent() {
               </span>
               <Eye size={14} />
             </button>
-            {hiddenOpen && <div className="mt-3 space-y-3">{hidden.map(renderCard)}</div>}
+            {showHidden && (
+              <div className="mt-3 space-y-3">
+                {hidden.map(({ item, index }) => renderCard(item, index))}
+              </div>
+            )}
           </div>
         )}
       </section>

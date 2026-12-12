@@ -29,15 +29,23 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(
+app.use((req, res, next) =>
   cors({
     origin(origin, callback) {
       if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+      // The built client is served by this same process, so its Origin is our own host.
+      try {
+        if (new URL(origin).host === req.headers.host) return callback(null, true);
+      } catch {
+        /* not a URL: fall through to the rejection below */
+      }
+      const error = new Error(`Origin ${origin} is not allowed by CORS`);
+      error.statusCode = 403;
+      return callback(error);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-  })
+  })(req, res, next)
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
@@ -86,8 +94,15 @@ app.use('/api/community', communityRoutes);
 
 // Single-process deployment: serve the built React app from the same origin as
 // the API (production builds only — in development Vite serves the client).
-const clientDist = path.resolve(process.cwd(), '..', 'client', 'dist');
-if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+const clientDist = [
+  process.env.CLIENT_DIST,
+  path.resolve(process.cwd(), 'client', 'dist'),
+  path.resolve(process.cwd(), '..', 'client', 'dist'),
+]
+  .filter(Boolean)
+  .find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+
+if (clientDist) {
   app.use(express.static(clientDist, { index: false }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();

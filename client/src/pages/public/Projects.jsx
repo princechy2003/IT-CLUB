@@ -1,8 +1,10 @@
-import { ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-react';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import Button from '../../components/ui/Button';
+import ProjectDetailModal from '../../components/projects/ProjectDetailModal';
 import useHackathon from '../../hooks/useHackathon';
-import { isVisible } from '../../utils/constants';
+import { visibleItems } from '../../utils/constants';
 
 const FALLBACK_PROJECTS = [
   {
@@ -30,8 +32,8 @@ const FALLBACK_PROJECTS = [
 
 export default function Projects() {
   const { settings } = useHackathon();
-  const savedProjects = settings?.projects || [];
-  const projects = savedProjects.length ? savedProjects.filter(isVisible) : FALLBACK_PROJECTS;
+  const [active, setActive] = useState(null);
+  const projects = visibleItems(settings?.projects, FALLBACK_PROJECTS);
 
   return (
     <>
@@ -57,11 +59,17 @@ export default function Projects() {
       </Section>
 
       <Section className="pt-4">
-        <SectionHeading
-          eyebrow={`${projects.length} projects`}
-          title="From the club to the world"
-          description="Each project was built by members, most of them in their first two semesters of code."
-        />
+        {projects.length > 0 ? (
+          <SectionHeading
+            eyebrow={`${projects.length} projects`}
+            title="From the club to the world"
+            description="Each project was built by members, most of them in their first two semesters of code."
+          />
+        ) : (
+          <p className="panel p-8 text-center text-sm text-slate-400">
+            No projects are on the site right now. Check back soon.
+          </p>
+        )}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project, index) => (
             <Reveal key={`${project.title}-${index}`} delay={index * 0.04}>
@@ -135,6 +143,13 @@ export default function Projects() {
                     {!project.demo_url && !project.repo_url && (
                       <span className="text-[11px] font-medium text-slate-500">Showcased at KITC</span>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setActive(project)}
+                      className="ml-auto inline-flex items-center gap-1 text-brand-300 transition hover:text-brand-200"
+                    >
+                      See more <ArrowRight size={13} />
+                    </button>
                   </div>
                 </div>
               </article>
@@ -168,6 +183,8 @@ export default function Projects() {
           </div>
         </div>
       </Section>
+
+      <ProjectDetailModal project={active} onClose={() => setActive(null)} />
     </>
   );
 }

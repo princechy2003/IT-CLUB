@@ -2,6 +2,7 @@ import api, { unwrap } from './api';
 
 export const adminApi = {
   stats: () => unwrap(api.get('/admin/stats')),
+  analytics: (params = {}) => unwrap(api.get('/admin/analytics', { params })),
 
   users: (params = {}) => unwrap(api.get('/admin/users', { params })),
   updateUser: (id, payload) => unwrap(api.patch(`/admin/users/${id}`, payload)),
@@ -14,6 +15,20 @@ export const adminApi = {
   createAnnouncement: (payload) => unwrap(api.post('/admin/announcements', payload)),
   updateAnnouncement: (id, payload) => unwrap(api.patch(`/admin/announcements/${id}`, payload)),
   removeAnnouncement: (id) => unwrap(api.delete(`/admin/announcements/${id}`)),
+
+  feedback: (params = {}) => unwrap(api.get('/admin/feedback', { params })),
+  setFeedbackStatus: (id, status) => unwrap(api.patch(`/admin/feedback/${id}`, { status })),
+  removeFeedback: (id) => unwrap(api.delete(`/admin/feedback/${id}`)),
+
+  registrations: (eventId) => unwrap(api.get(`/admin/events/${eventId}/registrations`)),
+  exportEventCsv: (eventId) => api.get(`/admin/export/events/${eventId}.csv`, { responseType: 'blob' }),
+  setRegistrationCheckIn: (id, checkedIn) =>
+    unwrap(api.patch(`/admin/registrations/${id}/check-in`, { checked_in: checkedIn })),
+
+  newsletterSubscribers: () => unwrap(api.get('/community/admin/subscribers')),
+  exportNewsletterCsv: () => api.get('/community/admin/export', { responseType: 'blob' }),
+  previewNewsletter: (payload) => unwrap(api.post('/community/admin/preview', payload)),
+  sendNewsletter: (payload) => unwrap(api.post('/community/admin/send', payload)),
 
   contacts: (params = {}) => unwrap(api.get('/admin/contacts', { params })),
   replyContact: (id, payload) => unwrap(api.post(`/admin/contacts/${id}/reply`, payload)),

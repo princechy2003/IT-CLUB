@@ -1,7 +1,9 @@
 import { query } from '../config/db.js';
 import { parseJson } from '../utils/helpers.js';
 
-const BASE = 'SELECT * FROM events';
+const BASE = `SELECT events.*,
+  (SELECT COUNT(*) FROM event_registrations er WHERE er.event_id = events.id) AS registration_count
+  FROM events`;
 
 const shape = (row) => (row ? { ...row, tags: parseJson(row.tags), is_featured: Boolean(row.is_featured) } : null);
 

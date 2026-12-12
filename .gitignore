@@ -11,3 +11,6 @@ coverage/
 .vite/
 .tmpdb/
 server/uploads/
+server/data/
+server/backups/
+

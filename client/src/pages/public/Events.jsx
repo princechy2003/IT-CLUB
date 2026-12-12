@@ -3,7 +3,7 @@ import { CalendarX2 } from 'lucide-react';
 import EventCard from '../../components/events/EventCard';
 import EventFilter from '../../components/events/EventFilter';
 import { Section } from '../../components/layout/Section';
-import { EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback';
+import { CardGridSkeleton, EmptyState, ErrorState } from '../../components/ui/Feedback';
 import eventApi from '../../services/eventApi';
 import { apiError } from '../../services/api';
 
@@ -61,7 +61,9 @@ export default function Events() {
       <EventFilter filters={filters} onChange={setFilters} />
 
       {loading ? (
-        <PageLoader label="Loading the calendar…" />
+        <div role="status" aria-label="Loading the calendar">
+          <CardGridSkeleton count={6} />
+        </div>
       ) : error ? (
         <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} />
       ) : filtered.length === 0 ? (

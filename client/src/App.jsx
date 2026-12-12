@@ -4,6 +4,7 @@ import PublicLayout from './components/layout/PublicLayout';
 import DashboardShell from './components/layout/DashboardShell';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import ScrollToTop from './components/layout/ScrollToTop';
+import VisitTracker from './components/layout/VisitTracker';
 import CommandPalette from './components/ui/CommandPalette';
 
 import Home from './pages/public/Home';
@@ -19,6 +20,8 @@ import Leaderboard from './pages/public/Leaderboard';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
 import Signup from './pages/public/Signup';
+import ForgotPassword from './pages/public/ForgotPassword';
+import ResetPassword from './pages/public/ResetPassword';
 import NotFound from './pages/public/NotFound';
 import Certificate from './pages/public/Certificate';
 import CodeOfConduct from './pages/public/CodeOfConduct';
@@ -27,6 +30,7 @@ import SponsorPackages from './pages/public/SponsorPackages';
 import PastEditions from './pages/public/PastEditions';
 import TeamFinder from './pages/public/TeamFinder';
 import MemberDirectory from './pages/public/MemberDirectory';
+import Unsubscribe from './pages/public/Unsubscribe';
 
 import ParticipantDashboard from './pages/participant/Dashboard';
 import MyTeam from './pages/participant/MyTeam';
@@ -36,6 +40,7 @@ import JudgeScoring from './pages/judge/Scoring';
 
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminAnalytics from './pages/admin/AdminAnalytics';
 import AdminHackathon from './pages/admin/AdminHackathon';
 import AdminEvents from './pages/admin/AdminEvents';
 import AdminTeams from './pages/admin/AdminTeams';
@@ -44,6 +49,8 @@ import AdminJudges from './pages/admin/AdminJudges';
 import AdminLeaderboard from './pages/admin/AdminLeaderboard';
 import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import AdminMessages from './pages/admin/AdminMessages';
+import AdminFeedback from './pages/admin/AdminFeedback';
+import AdminNewsletter from './pages/admin/AdminNewsletter';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminContent from './pages/admin/AdminContent';
@@ -54,6 +61,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <VisitTracker />
       <CommandPalette />
       <FeedbackWidget />
       <Routes>
@@ -81,8 +89,11 @@ export default function App() {
           <Route path="past-editions" element={<PastEditions />} />
           <Route path="team-finder" element={<TeamFinder />} />
           <Route path="member-directory" element={<MemberDirectory />} />
+          <Route path="unsubscribe" element={<Unsubscribe />} />
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="reset-password" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
@@ -121,6 +132,7 @@ export default function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
+          <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="hackathon" element={<AdminHackathon />} />
           <Route path="events" element={<AdminEvents />} />
           <Route path="teams" element={<AdminTeams />} />
@@ -130,6 +142,8 @@ export default function App() {
           <Route path="content" element={<AdminContent />} />
           <Route path="announcements" element={<AdminAnnouncements />} />
           <Route path="messages" element={<AdminMessages />} />
+          <Route path="feedback" element={<AdminFeedback />} />
+          <Route path="newsletter" element={<AdminNewsletter />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>

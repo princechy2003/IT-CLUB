@@ -22,7 +22,7 @@ import Countdown from '../../components/events/Countdown';
 import AnnouncementList from '../../components/AnnouncementList';
 import PrizeCard from '../../components/hackathon/PrizeCard';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
-import { PageLoader } from '../../components/ui/Feedback';
+import { CardGridSkeleton, PageLoader } from '../../components/ui/Feedback';
 import useHackathon from '../../hooks/useHackathon';
 import eventApi from '../../services/eventApi';
 import hackApi from '../../services/hackApi';
@@ -247,7 +247,9 @@ export default function Programs() {
           }
         />
         {contentLoading ? (
-          <PageLoader label="Loading events…" />
+          <div role="status" aria-label="Loading events">
+            <CardGridSkeleton count={3} />
+          </div>
         ) : events.length ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (

@@ -1,9 +1,21 @@
 import Event from '../models/Event.js';
+import EventRegistration from '../models/EventRegistration.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { uniqueSlug, toSqlDateTime } from '../utils/helpers.js';
 import { uploadBuffer } from '../config/cloudinary.js';
+import { toCsv, sendCsv } from '../utils/csv.js';
+import { sendEventRegistrationEmail } from '../utils/sendEmail.js';
 
-const serialize = (event) => ({ ...event, id: Number(event.id) });
+const serialize = (event) => ({
+  ...event,
+  id: Number(event.id),
+  registration_count: Number(event.registration_count || 0),
+});
+
+const seatsLeft = (event) => {
+  if (!event.capacity) return null;
+  return Math.max(0, Number(event.capacity) - Number(event.registration_count || 0));
+};
 
 const normalize = (body) => {
   const data = { ...body };
@@ -50,7 +62,89 @@ export const getEvent = asyncHandler(async (req, res) => {
     .slice(0, 3)
     .map(serialize);
 
-  res.json({ success: true, data: { event: serialize(event), related } });
+  res.json({
+    success: true,
+    data: { event: { ...serialize(event), seats_left: seatsLeft(event) }, related },
+  });
+});
+
+export const registerForEvent = asyncHandler(async (req, res) => {
+  const event = await Event.findBySlug(req.params.slug);
+  if (!event || event.status !== 'published') throw ApiError.notFound('Event not found');
+  if (new Date(event.end_at || event.start_at) < new Date()) {
+    throw ApiError.badRequest('This event has already ended');
+  }
+
+  const existing = await EventRegistration.findForEventEmail(event.id, req.body.email);
+  if (existing) {
+    return res.status(200).json({
+      success: true,
+      message: 'You are already registered for this event',
+      data: { registration: existing },
+    });
+  }
+
+  if (event.capacity && (await EventRegistration.countForEvent(event.id)) >= event.capacity) {
+    throw ApiError.badRequest('This event is full');
+  }
+
+  const registration = await EventRegistration.create({
+    eventId: event.id,
+    userId: req.user?.id,
+    ...req.body,
+  });
+
+  sendEventRegistrationEmail(req.body, event).catch((error) =>
+    console.warn('[mail] event registration email failed:', error.message)
+  );
+
+  res.status(201).json({
+    success: true,
+    message: 'You are registered — a confirmation email is on its way',
+    data: { registration },
+  });
+});
+
+export const myEventRegistrations = asyncHandler(async (req, res) => {
+  if (!req.user) return res.json({ success: true, data: { registrations: [] } });
+  const registrations = await EventRegistration.listForUser(req.user.id);
+  res.json({ success: true, data: { registrations } });
+});
+
+export const listRegistrations = asyncHandler(async (req, res) => {
+  const event = await Event.findById(req.params.id);
+  if (!event) throw ApiError.notFound('Event not found');
+  const registrations = await EventRegistration.listByEvent(event.id);
+  res.json({
+    success: true,
+    data: { event: serialize(event), registrations, total: registrations.length },
+  });
+});
+
+export const exportRegistrations = asyncHandler(async (req, res) => {
+  const event = await Event.findById(req.params.id);
+  if (!event) throw ApiError.notFound('Event not found');
+  const rows = await EventRegistration.listByEvent(event.id);
+  const csv = toCsv(rows, [
+    { key: 'name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'college', label: 'College' },
+    { key: 'status', label: 'Status' },
+    { key: 'checked_in_at', label: 'Checked in at' },
+    { key: 'created_at', label: 'Registered at' },
+  ]);
+  const safeSlug = String(event.slug || 'event').replace(/[^a-z0-9-]/gi, '-');
+  sendCsv(res, `event-${safeSlug}-registrations.csv`, csv);
+});
+
+export const checkInRegistration = asyncHandler(async (req, res) => {
+  const registration = await EventRegistration.setCheckIn(
+    req.params.id,
+    Boolean(req.body.checked_in)
+  );
+  if (!registration) throw ApiError.notFound('Registration not found');
+  res.json({ success: true, message: 'Check-in saved', data: { registration } });
 });
 
 export const createEvent = asyncHandler(async (req, res) => {

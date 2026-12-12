@@ -60,6 +60,31 @@ export default {
           300: '#B45309',
           400: '#D97706',
         },
+        // Navy is the call-to-action colour. 600 is the resting fill so white
+        // text keeps a readable contrast; 500 and 700 are hover and active.
+        navy: {
+          50: '#EAF6FD',
+          100: '#D2ECFA',
+          200: '#A6D9F4',
+          300: '#6CC0E9',
+          400: '#2E9FD3',
+          500: '#0070A8',
+          600: '#005F8F',
+          700: '#004C73',
+          800: '#003A58',
+        },
+        // Orange stays only for warm accents (medals, prize cards).
+        orange: {
+          50: '#FFF4ED',
+          100: '#FFE6D5',
+          200: '#FED7AA',
+          300: '#FDBA74',
+          400: '#FB923C',
+          500: '#F97316',
+          600: '#EA580C',
+          700: '#C2410C',
+          800: '#9A3412',
+        },
         red: {
           200: '#991B1B',
           300: '#B91C1C',
@@ -98,11 +123,16 @@ export default {
           '0%, 100%': { opacity: '0.55' },
           '50%': { opacity: '1' },
         },
+        loaderSlide: {
+          '0%': { transform: 'translateX(-110%)' },
+          '100%': { transform: 'translateX(210%)' },
+        },
       },
       animation: {
         float: 'float 7s ease-in-out infinite',
         marquee: 'marquee 28s linear infinite',
         pulseSoft: 'pulseSoft 3s ease-in-out infinite',
+        loaderSlide: 'loaderSlide 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite',
       },
     },
   },

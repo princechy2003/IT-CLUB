@@ -54,15 +54,25 @@ export default function Login() {
               {...register('email')}
               error={errors.email?.message}
             />
-            <Input
-              label="Password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              icon={Lock}
-              {...register('password')}
-              error={errors.password?.message}
-            />
+            <div>
+              <Input
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                icon={Lock}
+                {...register('password')}
+                error={errors.password?.message}
+              />
+              <div className="mt-2 text-right">
+                <Link
+                  to="/forgot-password"
+                  className="text-[12px] font-medium text-slate-500 transition hover:text-brand-200"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            </div>
 
             {serverError && (
               <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{serverError}</p>

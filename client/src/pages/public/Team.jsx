@@ -3,7 +3,7 @@ import { Section, SectionHeading, Reveal } from '../../components/layout/Section
 import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
 import useHackathon from '../../hooks/useHackathon';
-import { isVisible } from '../../utils/constants';
+import { visibleItems } from '../../utils/constants';
 
 const FALLBACK_TEAM = [
   {
@@ -40,10 +40,7 @@ const structure = [
 
 export default function Team() {
   const { settings } = useHackathon();
-  // Hidden members stay out of the public page; the sample team only shows when
-  // nobody has been saved yet.
-  const savedTeam = settings?.team || [];
-  const members = savedTeam.length ? savedTeam.filter(isVisible) : FALLBACK_TEAM;
+  const members = visibleItems(settings?.team, FALLBACK_TEAM);
   const clubName = settings?.club_name || 'KITC — Kasturi IT Club';
 
   return (
@@ -86,11 +83,17 @@ export default function Team() {
       </Section>
 
       <Section className="pt-4">
-        <SectionHeading
-          eyebrow={`${members.length} organisers`}
-          title="Meet the team"
-          description="Say hello at the next event — every one of them joined the club without knowing anyone."
-        />
+        {members.length > 0 ? (
+          <SectionHeading
+            eyebrow={`${members.length} organisers`}
+            title="Meet the team"
+            description="Say hello at the next event — every one of them joined the club without knowing anyone."
+          />
+        ) : (
+          <p className="panel p-8 text-center text-sm text-slate-400">
+            The team list is empty right now. Check back soon.
+          </p>
+        )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((member, index) => (
             <Reveal key={`${member.name}-${index}`} delay={index * 0.04}>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarPlus, Pencil, Star, Trash2 } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, Download, Eye, EyeOff, Pencil, Star, Trash2, Users } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
@@ -9,6 +9,7 @@ import Modal from '../../components/ui/Modal';
 import { EmptyState, PageLoader } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
 import eventApi from '../../services/eventApi';
+import adminApi from '../../services/adminApi';
 import { apiError, fieldErrors } from '../../services/api';
 import { eventSchema } from '../../utils/validators';
 import { EVENT_CATEGORIES, EVENT_MODES } from '../../utils/constants';
@@ -39,6 +40,9 @@ export default function AdminEvents() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [attendees, setAttendees] = useState(null);
+  const [attendeeLoading, setAttendeeLoading] = useState(false);
+  const [checkingId, setCheckingId] = useState(null);
 
   const {
     register,
@@ -125,12 +129,68 @@ export default function AdminEvents() {
     }
   };
 
+  // Draft events stay saved but never reach the public calendar.
+  const toggleHidden = async (event) => {
+    const status = event.status === 'published' ? 'draft' : 'published';
+    try {
+      await eventApi.update(event.id, { status });
+      setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, status } : item)));
+      toast.success(status === 'published' ? 'Event is on the site' : 'Event is hidden from the site');
+    } catch (error) {
+      toast.error(apiError(error, 'Could not update the event'));
+    }
+  };
+
   const toggleFeatured = async (event) => {
     try {
       await eventApi.update(event.id, { is_featured: !event.is_featured });
       setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, is_featured: !item.is_featured } : item)));
     } catch (error) {
       toast.error(apiError(error, 'Could not update the event'));
+    }
+  };
+
+  const openAttendees = async (event) => {
+    setAttendees({ event, registrations: [] });
+    setAttendeeLoading(true);
+    try {
+      const res = await adminApi.registrations(event.id);
+      setAttendees({ event: res.data.event, registrations: res.data.registrations || [] });
+    } catch (error) {
+      toast.error(apiError(error, 'Could not load the attendee list'));
+      setAttendees(null);
+    } finally {
+      setAttendeeLoading(false);
+    }
+  };
+
+  const toggleCheckIn = async (registration) => {
+    setCheckingId(registration.id);
+    try {
+      const res = await adminApi.setRegistrationCheckIn(registration.id, !registration.checked_in_at);
+      const updated = res.data.registration;
+      setAttendees((prev) => ({
+        ...prev,
+        registrations: prev.registrations.map((row) => (row.id === updated.id ? updated : row)),
+      }));
+    } catch (error) {
+      toast.error(apiError(error, 'Could not save the check-in'));
+    } finally {
+      setCheckingId(null);
+    }
+  };
+
+  const downloadAttendees = async (event) => {
+    try {
+      const res = await adminApi.exportEventCsv(event.id);
+      const url = URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `event-${event.slug}-registrations.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      toast.error(apiError(error, 'Could not export the attendee list'));
     }
   };
 
@@ -184,6 +244,7 @@ export default function AdminEvents() {
                   <th>Event</th>
                   <th>Category</th>
                   <th className="hidden sm:table-cell">Starts</th>
+                  <th className="hidden md:table-cell">Seats</th>
                   <th>Status</th>
                   <th className="text-right">Actions</th>
                 </tr>
@@ -202,6 +263,10 @@ export default function AdminEvents() {
                     </td>
                     <td className="capitalize text-slate-400">{event.category}</td>
                     <td className="hidden text-slate-400 sm:table-cell">{formatDateTime(event.start_at)}</td>
+                    <td className="hidden text-slate-400 md:table-cell">
+                      {event.registration_count || 0}
+                      {event.capacity ? ` / ${event.capacity}` : ''}
+                    </td>
                     <td>
                       <Badge tone={event.status === 'published' ? 'lime' : event.status === 'draft' ? 'amber' : 'slate'}>
                         {event.status}
@@ -211,11 +276,33 @@ export default function AdminEvents() {
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"
+                          onClick={() => toggleHidden(event)}
+                          className={
+                            event.status === 'published'
+                              ? 'rounded-lg p-1.5 text-brand-300 hover:bg-brand-500/10'
+                              : 'rounded-lg p-1.5 text-slate-500 hover:bg-white/[0.06] hover:text-brand-200'
+                          }
+                          aria-label={event.status === 'published' ? 'Hide from the site' : 'Show on the site'}
+                          title={event.status === 'published' ? 'Hide from the site' : 'Show on the site'}
+                        >
+                          {event.status === 'published' ? <Eye size={15} /> : <EyeOff size={15} />}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => toggleFeatured(event)}
                           className="rounded-lg p-1.5 text-slate-500 hover:bg-white/[0.06] hover:text-amber-300"
                           aria-label="Toggle featured"
                         >
                           <Star size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openAttendees(event)}
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-white/[0.06] hover:text-brand-200"
+                          aria-label="View attendees"
+                          title="View attendees"
+                        >
+                          <Users size={15} />
                         </button>
                         <button
                           type="button"
@@ -289,6 +376,75 @@ export default function AdminEvents() {
             Feature this event on the homepage
           </label>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(attendees)}
+        onClose={() => setAttendees(null)}
+        title={attendees ? `Attendees — ${attendees.event.title}` : 'Attendees'}
+        description={
+          attendees
+            ? `${attendees.registrations.length} registered${attendees.event.capacity ? ` of ${attendees.event.capacity} seats` : ''}`
+            : ''
+        }
+        size="lg"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAttendees(null)}>
+              Close
+            </Button>
+            <Button
+              variant="secondary"
+              icon={Download}
+              onClick={() => attendees && downloadAttendees(attendees.event)}
+            >
+              Export CSV
+            </Button>
+          </>
+        }
+      >
+        {attendeeLoading ? (
+          <PageLoader label="Loading attendees…" compact />
+        ) : attendees?.registrations.length ? (
+          <div className="max-h-[420px] overflow-auto">
+            <table className="table-base">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th className="hidden sm:table-cell">College</th>
+                  <th className="text-right">Check-in</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attendees.registrations.map((registration) => (
+                  <tr key={registration.id}>
+                    <td className="text-slate-200">{registration.name}</td>
+                    <td className="text-slate-400">{registration.email}</td>
+                    <td className="hidden text-slate-500 sm:table-cell">{registration.college || '—'}</td>
+                    <td className="text-right">
+                      <Button
+                        size="sm"
+                        variant={registration.checked_in_at ? 'primary' : 'secondary'}
+                        icon={CheckCircle2}
+                        loading={checkingId === registration.id}
+                        onClick={() => toggleCheckIn(registration)}
+                      >
+                        {registration.checked_in_at ? 'Checked in' : 'Check in'}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState
+            icon={Users}
+            title="No registrations yet"
+            message="Students who register on the event page appear here."
+          />
+        )}
       </Modal>
     </div>
   );

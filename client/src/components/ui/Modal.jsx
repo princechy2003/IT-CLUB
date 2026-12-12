@@ -22,6 +22,7 @@ export default function Modal({ open, onClose, title, description, children, foo
       {open && (
         <motion.div
           className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[#0B1F33]/50 p-4 backdrop-blur-sm sm:items-center"
+          style={{ pointerEvents: open ? 'auto' : 'none' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

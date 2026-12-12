@@ -40,6 +40,7 @@ events, announcements, leaderboard and club copy — is stored in MySQL and mana
 - **Programs page** (`/programs`): the program desk of the club — the four things KITC runs, upcoming events and the hackathon spotlight.
 - About page (mission, values, club story) driven by site settings.
 - Events calendar with category / mode / search filters and event detail pages.
+- In-app workshop registration: name, email, college, seat limits, confirmation email and a waiting message when full.
 - Dedicated hackathon page: hero with countdown, tracks, timeline, prizes, rules, FAQs, sponsors, announcements.
 - Team registration with invite codes and teammate roster.
 - Public leaderboard (average judge score, podium + ranking table).
@@ -60,7 +61,10 @@ events, announcements, leaderboard and club copy — is stored in MySQL and mana
 - Hackathon editor with structured arrays: prizes, timeline, tracks, rules, FAQs, sponsors.
 - Submission review with all judge scores, disqualification and status changes.
 - Contact inbox with email replies, site settings editor, image uploads.
-- **Event-day operations**: CSV exports (teams, participants, submissions), team check-in and printable participation certificates at `/certificate/:inviteCode`.
+- **Event-day operations**: CSV exports (teams, participants, submissions, event attendees), team and attendee check-in and printable participation certificates at `/certificate/:inviteCode`.
+- **Feedback inbox** at Admin → Feedback: every widget answer is stored in the database, not the console.
+- **Newsletter** at Admin → Newsletter: subscriber list, CSV export, email preview, test send, campaign send and unsubscribe links.
+- **Analytics** at Admin → Analytics: visits, signups and teams per day, most visited pages and event interest.
 
 See [`next-step.md`](next-step.md) for the ranked roadmap, and `file.sql` for a complete importable dump of the database (schema + demo data).
 
@@ -201,6 +205,11 @@ The Vite dev server proxies `/api` → `http://localhost:5000`, so no CORS setup
 | `CLOUDINARY_CLOUD_NAME` `CLOUDINARY_API_KEY` `CLOUDINARY_API_SECRET` | Image hosting (optional; local disk fallback) |
 | `SEED_ADMIN_NAME` `SEED_ADMIN_EMAIL` `SEED_ADMIN_PASSWORD` | Credentials created by `npm run db:seed` |
 | `CONTACT_INBOX` | Optional override for the contact-form recipient |
+| `DATA_DIR` | Folder that holds `kitc.sqlite` and the `backups/` folder on SQLite deploys |
+| `BACKUP_DIR` | Optional backup folder (default `DATA_DIR/backups`) |
+| `BACKUP_KEEP` | Number of backups to keep (default 14) |
+| `BACKUP_INTERVAL_HOURS` | Daily backup interval (default 24); `BACKUP_DISABLED=1` turns it off |
+| `NEWSLETTER_SECRET` | Optional secret for unsubscribe links (falls back to the JWT secret) |
 
 `client/.env`
 
@@ -256,6 +265,9 @@ five events, three teams with scored submissions, announcements and one contact 
 | Leaderboard | Ranked average scores per edition |
 | Announcements | Publish/pin/edit/delete notices |
 | Messages | Read, reply by email, delete contact messages |
+| Feedback | Read, mark read/unread and delete widget feedback |
+| Newsletter | Review subscribers, export CSV, preview and send campaigns |
+| Analytics | Visits, signups, teams, top pages and event interest |
 | Users | Search, filter by role, activate/deactivate, delete |
 | Site settings | Club name, tagline, about, mission, contact details, socials, homepage stats, hero image |
 
@@ -290,6 +302,11 @@ Protected routes need `Authorization: Bearer <accessToken>`.
 | GET | `/admin/stats` · `/admin/users` · `/admin/contacts` · `/admin/settings` · `/admin/announcements` | admin |
 | GET | `/content/settings` · `/content/announcements` | public |
 | POST | `/content/contact` | public (rate limited) |
+| POST | `/content/feedback` | public |
+| POST | `/events/:slug/register` | public |
+| GET | `/admin/feedback` · `/admin/events/:id/registrations` | admin |
+| GET/POST | `/community/admin/subscribers` · `/community/admin/send` | admin |
+| POST | `/community/newsletter/unsubscribe` | public |
 | POST | `/admin/upload` | admin |
 
 ---
@@ -318,6 +335,12 @@ average, breaking ties by submission time. Re-scoring updates the average automa
 
 **Cookies in production** are issued with `Secure; SameSite=None`; both sites must be HTTPS and the frontend
 origin must be listed in `CLIENT_URL`.
+
+**Data + backups.** Keep `DATA_DIR` on a persistent volume. The server copies the SQLite file to
+`DATA_DIR/backups` shortly after boot and then every `BACKUP_INTERVAL_HOURS`, keeping the newest 14 copies.
+Run `npm run db:backup` for a copy on demand. A redeploy must mount the same `DATA_DIR`; the deploy
+package never contains `data/`, so it cannot overwrite the live database. Test a restore by copying a
+backup file over `kitc.sqlite` with the server stopped.
 
 ---
 

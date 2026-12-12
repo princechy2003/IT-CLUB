@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Private areas
+Disallow: /admin
+Disallow: /judge
+Disallow: /dashboard
+Disallow: /unsubscribe
+
+Sitemap: https://kitc-club.embarko.app/sitemap.xml

@@ -4,7 +4,8 @@ import * as ctrl from '../controllers/contentCtrl.js';
 import { optionalAuth, protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
 import { validate } from '../middleware/validate.js';
-import { announcementSchema, contactSchema } from '../validators/schemas.js';
+import { announcementSchema, contactSchema, feedbackSchema } from '../validators/schemas.js';
+import { trackVisit } from '../controllers/analyticsCtrl.js';
 
 const router = Router();
 
@@ -19,7 +20,8 @@ const contactLimiter = rateLimit({
 router.get('/settings', ctrl.getSettings);
 router.get('/announcements', optionalAuth, ctrl.listAnnouncements);
 router.post('/contact', contactLimiter, validate(contactSchema), ctrl.submitContact);
-router.post('/feedback', ctrl.submitFeedback);
+router.post('/feedback', validate(feedbackSchema), ctrl.submitFeedback);
+router.post('/visit', trackVisit);
 
 // Staff-only content management entry points (kept here so both admin and
 // judge-facing clients can load announcement drafts).

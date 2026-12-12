@@ -246,8 +246,49 @@ CREATE TABLE IF NOT EXISTS settings (
   wings         LONGTEXT,
   team          LONGTEXT,
   projects      LONGTEXT,
+  packages      LONGTEXT,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Anonymous page visits for the admin analytics dashboard
+CREATE TABLE IF NOT EXISTS page_views (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  path       VARCHAR(300) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_page_views_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Feedback from the site widget
+CREATE TABLE IF NOT EXISTS feedback (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  rating     VARCHAR(60) DEFAULT NULL,
+  message    TEXT NOT NULL,
+  page       VARCHAR(300) DEFAULT NULL,
+  status     VARCHAR(20) NOT NULL DEFAULT 'new',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_feedback_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- In-app workshop registration (attendee lists, capacity, check-in)
+CREATE TABLE IF NOT EXISTS event_registrations (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  event_id      BIGINT UNSIGNED NOT NULL,
+  user_id       BIGINT UNSIGNED DEFAULT NULL,
+  name          VARCHAR(120) NOT NULL,
+  email         VARCHAR(190) NOT NULL,
+  phone         VARCHAR(30) DEFAULT NULL,
+  college       VARCHAR(160) DEFAULT NULL,
+  status        VARCHAR(20) NOT NULL DEFAULT 'confirmed',
+  checked_in_at DATETIME DEFAULT NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_event_registration_email (event_id, email),
+  KEY idx_event_regs_event (event_id),
+  CONSTRAINT fk_event_regs_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE CASCADE,
+  CONSTRAINT fk_event_regs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Newsletter subscribers

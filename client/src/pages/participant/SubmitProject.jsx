@@ -17,12 +17,15 @@ export default function SubmitProject() {
   const toast = useToast();
   const { data, loading, refetch } = useFetch(() => submissionApi.summary(), []);
   const [files, setFiles] = useState([]);
+  const [imageLinks, setImageLinks] = useState('');
   const [serverError, setServerError] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const team = data?.team;
-  const submission = data?.submission;
-  const hackathon = data?.hackathon;
+  // The API answers { success, data: { hackathon, team, submission } }.
+  const summary = data?.data ?? data;
+  const team = summary?.team;
+  const submission = summary?.submission;
+  const hackathon = summary?.hackathon;
 
   const {
     register,
@@ -44,6 +47,8 @@ export default function SubmitProject() {
       demo_url: submission.demo_url || '',
       video_url: submission.video_url || '',
     });
+    // Keep any screenshot already attached, so an edit does not drop it.
+    if (submission.screenshot_url) setImageLinks(submission.screenshot_url);
   }, [submission, reset]);
 
   const onSubmit = async (values) => {
@@ -54,6 +59,7 @@ export default function SubmitProject() {
         ...values,
         tech_stack: splitList(values.tech_stack),
         screenshots: files,
+        screenshot_url: imageLinks.trim(),
         hackathon_id: hackathon?.id,
       });
       setSaved(true);
@@ -209,6 +215,15 @@ export default function SubmitProject() {
               ))}
             </ul>
           )}
+          <Input
+            containerClassName="mt-3"
+            label="Or paste screenshot links from online"
+            placeholder="https://images.example.com/shot1.png, https://images.example.com/shot2.png"
+            hint="Separate up to 3 links with a comma. The images you upload replace these links."
+            value={imageLinks}
+            onChange={(event) => setImageLinks(event.target.value)}
+            disabled={deadlinePassed}
+          />
           {submission?.screenshot_url && files.length === 0 && (
             <p className="mt-2 text-[11px] text-slate-500">A previous screenshot is attached. Upload new files to replace it.</p>
           )}

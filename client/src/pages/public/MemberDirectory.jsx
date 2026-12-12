@@ -2,6 +2,7 @@ import { Users, Search, GraduationCap } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useMeta } from '../../hooks/useMeta';
 import api from '../../services/api';
+import { CardGridSkeleton } from '../../components/ui/Feedback';
 
 export default function MemberDirectory() {
   useMeta({ title: 'Member Directory', description: 'KITC — Member directory of participants.' });
@@ -35,19 +36,24 @@ export default function MemberDirectory() {
         </div>
       </div>
 
-      <div className="mt-6">
-        <Search size={16} className="mr-2 text-slate-500" />
+      <div className="relative mt-6">
+        <Search
+          size={16}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+          aria-hidden="true"
+        />
         <input
           type="text"
           placeholder="Search by name or college..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-slate-700/60 bg-white py-3 px-4 text-sm text-white placeholder-slate-500 focus:border-brand-500 focus:outline-none"
+          aria-label="Search members"
+          className="h-11 w-full rounded-xl border border-white/10 bg-ink-900/80 pl-10 pr-4 text-sm text-slate-100 placeholder:text-slate-500 transition hover:border-white/20 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25"
         />
       </div>
 
       {loading ? (
-        <div className="mt-8 text-center text-slate-400">Loading members...</div>
+        <CardGridSkeleton className="mt-6" count={6} lines={2} />
       ) : filtered.length === 0 ? (
         <div className="mt-8 text-center text-slate-400">
           <p className="font-medium text-slate-300">No members in the directory yet.</p>

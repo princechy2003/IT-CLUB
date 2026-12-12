@@ -4,6 +4,28 @@ import { tokenStore } from '../services/api';
 
 export const AuthContext = createContext(null);
 
+// The refresh cookie is httpOnly, so the browser cannot see it. This small
+// marker says "this browser signed in before" and keeps anonymous visits from
+// asking the API for a session they never had.
+const SESSION_KEY = 'kitc_session';
+const sessionStore = {
+  get: () => {
+    try {
+      return localStorage.getItem(SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  },
+  set: (on) => {
+    try {
+      if (on) localStorage.setItem(SESSION_KEY, '1');
+      else localStorage.removeItem(SESSION_KEY);
+    } catch {
+      /* storage blocked */
+    }
+  },
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => tokenStore.get());
@@ -20,7 +42,7 @@ export function AuthProvider({ children }) {
             setUser(res.data.user);
             setToken(tokenStore.get());
           }
-        } else {
+        } else if (sessionStore.get()) {
           const res = await authApi.refresh();
           if (alive) {
             tokenStore.set(res.data.accessToken);
@@ -30,6 +52,7 @@ export function AuthProvider({ children }) {
         }
       } catch {
         tokenStore.clear();
+        sessionStore.set(false);
         if (alive) {
           setUser(null);
           setToken(null);
@@ -43,6 +66,7 @@ export function AuthProvider({ children }) {
 
     const onUnauthorized = () => {
       tokenStore.clear();
+      sessionStore.set(false);
       setUser(null);
       setToken(null);
     };
@@ -56,6 +80,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     const res = await authApi.login(credentials);
     tokenStore.set(res.data.accessToken);
+    sessionStore.set(true);
     setToken(res.data.accessToken);
     setUser(res.data.user);
     return res.data.user;
@@ -64,6 +89,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (payload) => {
     const res = await authApi.register(payload);
     tokenStore.set(res.data.accessToken);
+    sessionStore.set(true);
     setToken(res.data.accessToken);
     setUser(res.data.user);
     return res.data.user;
@@ -76,6 +102,7 @@ export function AuthProvider({ children }) {
       /* signing out locally anyway */
     }
     tokenStore.clear();
+    sessionStore.set(false);
     setToken(null);
     setUser(null);
   }, []);

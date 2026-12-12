@@ -218,6 +218,25 @@ export const replyContactSchema = z.object({
   reply_message: z.string().trim().min(2, 'Reply message is required').max(5000),
 });
 
+export const feedbackSchema = z.object({
+  q1: trimmed(40).optional().or(z.literal('')),
+  q2: z.string().trim().min(2, 'Please tell us a little more').max(4000),
+  page: trimmed(300).optional().or(z.literal('')),
+});
+
+export const eventRegistrationSchema = z.object({
+  name: trimmed(120).min(2, 'Your name is required'),
+  email: z.string().trim().toLowerCase().email('Enter a valid email'),
+  phone: trimmed(30).optional().or(z.literal('')),
+  college: trimmed(160).optional().or(z.literal('')),
+});
+
+export const newsletterSendSchema = z.object({
+  subject: trimmed(160).min(3, 'Subject is required'),
+  message: z.string().trim().min(20, 'Write at least 20 characters').max(20000),
+  testEmail: z.string().trim().toLowerCase().email('Enter a valid email').optional().or(z.literal('')),
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email'),
 });
@@ -326,5 +345,19 @@ export const settingSchema = z.object({
       })
     )
     .max(24)
+    .optional(),
+  packages: z
+    .array(
+      z.object({
+        tier: trimmed(80),
+        price: trimmed(40).optional().or(z.literal('')),
+        deadline: trimmed(80).optional().or(z.literal('')),
+        contact: trimmed(120).optional().or(z.literal('')),
+        note: trimmed(240).optional().or(z.literal('')),
+        benefits: z.array(trimmed(160)).max(12).optional(),
+        visible: z.boolean().optional(),
+      })
+    )
+    .max(8)
     .optional(),
 });

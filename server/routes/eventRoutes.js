@@ -5,13 +5,15 @@ import { protect, optionalAuth } from '../middleware/authMiddleware.js';
 import { adminOnly } from '../middleware/roleMiddleware.js';
 import { validate } from '../middleware/validate.js';
 import { single as uploadSingle } from '../middleware/upload.js';
-import { eventSchema, eventUpdateSchema } from '../validators/schemas.js';
+import { eventSchema, eventUpdateSchema, eventRegistrationSchema } from '../validators/schemas.js';
 
 const router = Router();
 
 router.get('/', optionalAuth, ctrl.listEvents);
 router.get('/admin/all', protect, adminOnly, ctrl.listAdminEvents);
+router.get('/registration/mine', protect, ctrl.myEventRegistrations);
 router.get('/:slug', optionalAuth, ctrl.getEvent);
+router.post('/:slug/register', optionalAuth, validate(eventRegistrationSchema), ctrl.registerForEvent);
 
 router.post('/', protect, adminOnly, validate(eventSchema), ctrl.createEvent);
 router.patch('/:id', protect, adminOnly, validate(eventUpdateSchema), ctrl.updateEvent);

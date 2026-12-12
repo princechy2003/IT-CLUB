@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, Clock, MapPin, Tag, Users } from 'lucide-react
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import EventCard from '../../components/events/EventCard';
+import EventRegistrationForm from '../../components/events/EventRegistrationForm';
 import { Section } from '../../components/layout/Section';
 import { ErrorState, PageLoader } from '../../components/ui/Feedback';
 import eventApi from '../../services/eventApi';
@@ -121,20 +122,33 @@ export default function EventDetail() {
                   <Users size={16} className="mt-0.5 shrink-0 text-brand-400" />
                   <div>
                     <dt className="text-[11px] uppercase tracking-wider text-slate-500">Capacity</dt>
-                    <dd className="text-slate-200">{event.capacity} participants</dd>
+                    <dd className="text-slate-200">
+                    {event.capacity} participants
+                    {event.seats_left !== null && event.seats_left !== undefined
+                      ? ` · ${event.seats_left} seats left`
+                      : ''}
+                  </dd>
                   </div>
                 </div>
               ) : null}
             </dl>
 
-            {event.registration_url ? (
-              <Button href={event.registration_url} className="mt-6 w-full">
-                Register for this event
-              </Button>
-            ) : (
+            {isPast ? (
               <Button to="/contact" variant="secondary" className="mt-6 w-full">
                 Ask about this event
               </Button>
+            ) : (
+              <EventRegistrationForm event={event} />
+            )}
+            {!isPast && event.registration_url && (
+              <a
+                href={event.registration_url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 block text-center text-[11px] text-slate-500 hover:text-brand-200"
+              >
+                Organisers also offer an external form
+              </a>
             )}
             <p className="mt-3 text-center text-[11px] text-slate-500">
               Updated {formatDateTime(event.updated_at)}

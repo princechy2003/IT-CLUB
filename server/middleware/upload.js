@@ -1,7 +1,17 @@
 import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'application/pdf'];
+const ALLOWED = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+  'image/tiff',
+  'image/bmp',
+  'image/svg+xml',
+  'application/pdf',
+];
 
 const storage = multer.memoryStorage();
 

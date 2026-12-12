@@ -12,6 +12,13 @@ export const errorHandler = (err, req, res, _next) => {
   let message = err.message || 'Internal server error';
   let details = err.details;
 
+  // A request from an origin that is not in CLIENT_URL is a denied request,
+  // not a server fault.
+  if (!err.statusCode && String(err.message || '').includes('not allowed by CORS')) {
+    status = 403;
+    message = 'This site is not allowed to call the API. Add its origin to CLIENT_URL.';
+  }
+
   if (err instanceof ZodError) {
     status = 400;
     message = 'Validation failed';
