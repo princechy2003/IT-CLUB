@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Eye, FolderKanban, Users, RefreshCw } from 'lucide-react';
+import { CalendarDays, CalendarClock, Eye, FolderKanban, MousePointerClick, Users, RefreshCw } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { ErrorState, PageLoader } from '../../components/ui/Feedback';
 import adminApi from '../../services/adminApi';
@@ -129,6 +129,73 @@ export default function AdminAnalytics() {
             {METRICS.map((metric) => (
               <BarChart key={metric.key} metric={metric} series={series} max={maxima[metric.key]} />
             ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="panel p-5">
+              <div className="flex items-center gap-2">
+                <MousePointerClick size={15} className="text-brand-300" />
+                <h3 className="font-display text-sm font-semibold text-white">Most visited pages</h3>
+              </div>
+              {(state.data.topPages || []).length ? (
+                <ul className="mt-4 space-y-2">
+                  {state.data.topPages.map((page) => {
+                    const top = state.data.topPages[0]?.total || 1;
+                    return (
+                      <li key={page.path}>
+                        <div className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="truncate font-mono text-slate-300">{page.path}</span>
+                          <span className="shrink-0 text-slate-500">{formatNumber(page.total)}</span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                          <div
+                            className="h-full rounded-full bg-brand-500"
+                            style={{ width: `${Math.round((page.total / top) * 100)}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-4 text-[12px] text-slate-500">No page views recorded yet.</p>
+              )}
+            </div>
+
+            <div className="panel p-5">
+              <div className="flex items-center gap-2">
+                <CalendarClock size={15} className="text-accent-400" />
+                <h3 className="font-display text-sm font-semibold text-white">Event interest</h3>
+              </div>
+              {(state.data.eventInterest || []).length ? (
+                <ul className="mt-4 space-y-3">
+                  {state.data.eventInterest.map((event) => {
+                    const seats = event.capacity || Math.max(event.registrations, 1);
+                    return (
+                      <li key={event.id}>
+                        <div className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="truncate text-slate-300">{event.title}</span>
+                          <span className="shrink-0 text-slate-500">
+                            {event.registrations}
+                            {event.capacity ? ` / ${event.capacity}` : ''}
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                          <div
+                            className="h-full rounded-full bg-accent-400"
+                            style={{
+                              width: `${Math.min(100, Math.round((event.registrations / seats) * 100))}%`,
+                            }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="mt-4 text-[12px] text-slate-500">No upcoming events to compare yet.</p>
+              )}
+            </div>
           </div>
         </>
       )}

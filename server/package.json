@@ -15,7 +15,9 @@
     "db:seed": "node db/seed.js",
     "db:reset": "node db/migrate.js --reset && node db/seed.js",
     "db:backup": "node scripts/backup.js",
-    "test": "node --test test/*.test.js"
+    "lint": "eslint .",
+    "test": "node --test test/*.test.js",
+    "check": "npm run lint && npm test"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -34,5 +36,9 @@
     "sharp": "^0.33.5",
     "sql.js": "^1.17.0",
     "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
   }
 }

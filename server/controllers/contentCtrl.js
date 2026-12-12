@@ -1,6 +1,7 @@
 import Setting from '../models/Setting.js';
 import Announcement from '../models/Announcement.js';
 import Contact from '../models/Contact.js';
+import Feedback from '../models/Feedback.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { sendEmail } from '../utils/sendEmail.js';
 
@@ -44,10 +45,30 @@ export const deleteAnnouncement = asyncHandler(async (req, res) => {
 });
 
 export const submitFeedback = asyncHandler(async (req, res) => {
-  const { q1, q2, timestamp } = req.body;
-  // Log feedback to console for now (can be stored in DB later)
-  console.log('[feedback]', JSON.stringify({ q1, q2, timestamp }, null, 2));
-  res.status(201).json({ success: true, message: 'Feedback received' });
+  const { q1, q2, page } = req.body;
+  // `q1` is the rating, `q2` the free-text answer from the widget.
+  const feedback = await Feedback.create({ rating: q1, message: q2, page });
+  res.status(201).json({ success: true, message: 'Feedback received', data: { feedback } });
+});
+
+export const listFeedback = asyncHandler(async (req, res) => {
+  const feedback = await Feedback.findAll({ status: req.query.status || undefined });
+  res.json({ success: true, data: { feedback, total: feedback.length } });
+});
+
+export const updateFeedbackStatus = asyncHandler(async (req, res) => {
+  const existing = await Feedback.findById(req.params.id);
+  if (!existing) throw ApiError.notFound('Feedback not found');
+  const status = req.body.status === 'read' ? 'read' : 'new';
+  const feedback = await Feedback.setStatus(existing.id, status);
+  res.json({ success: true, data: { feedback } });
+});
+
+export const deleteFeedback = asyncHandler(async (req, res) => {
+  const existing = await Feedback.findById(req.params.id);
+  if (!existing) throw ApiError.notFound('Feedback not found');
+  await Feedback.remove(existing.id);
+  res.json({ success: true, message: 'Feedback deleted' });
 });
 
 export const submitContact = asyncHandler(async (req, res) => {

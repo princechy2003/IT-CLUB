@@ -1,6 +1,8 @@
-import { ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Code2, Github, Globe, Rocket, Sparkles } from 'lucide-react';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import Button from '../../components/ui/Button';
+import ProjectDetailModal from '../../components/projects/ProjectDetailModal';
 import useHackathon from '../../hooks/useHackathon';
 import { visibleItems } from '../../utils/constants';
 
@@ -30,6 +32,7 @@ const FALLBACK_PROJECTS = [
 
 export default function Projects() {
   const { settings } = useHackathon();
+  const [active, setActive] = useState(null);
   const projects = visibleItems(settings?.projects, FALLBACK_PROJECTS);
 
   return (
@@ -140,6 +143,13 @@ export default function Projects() {
                     {!project.demo_url && !project.repo_url && (
                       <span className="text-[11px] font-medium text-slate-500">Showcased at KITC</span>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setActive(project)}
+                      className="ml-auto inline-flex items-center gap-1 text-brand-300 transition hover:text-brand-200"
+                    >
+                      See more <ArrowRight size={13} />
+                    </button>
                   </div>
                 </div>
               </article>
@@ -173,6 +183,8 @@ export default function Projects() {
           </div>
         </div>
       </Section>
+
+      <ProjectDetailModal project={active} onClose={() => setActive(null)} />
     </>
   );
 }

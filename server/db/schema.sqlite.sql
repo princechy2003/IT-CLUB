@@ -226,6 +226,31 @@ CREATE TABLE IF NOT EXISTS page_views (
 );
 CREATE INDEX IF NOT EXISTS idx_page_views_created ON page_views (created_at);
 
+CREATE TABLE IF NOT EXISTS feedback (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  rating     TEXT,
+  message    TEXT NOT NULL,
+  page       TEXT,
+  status     TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at);
+
+CREATE TABLE IF NOT EXISTS event_registrations (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      INTEGER NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+  user_id       INTEGER REFERENCES users (id) ON DELETE SET NULL,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  phone         TEXT,
+  college       TEXT,
+  status        TEXT NOT NULL DEFAULT 'confirmed',
+  checked_in_at TEXT,
+  created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (event_id, email)
+);
+CREATE INDEX IF NOT EXISTS idx_event_regs_event ON event_registrations (event_id);
+
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   email           TEXT NOT NULL UNIQUE,

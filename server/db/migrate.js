@@ -20,6 +20,8 @@ const TABLES = [
   'hackathons',
   'settings',
   'users',
+  'feedback',
+  'event_registrations',
   'newsletter_subscribers',
 ];
 

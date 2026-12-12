@@ -59,5 +59,33 @@ export const analytics = asyncHandler(async (req, res) => {
     series.push({ date: key, visits, signups, teams });
   }
 
-  res.json({ success: true, data: { days, series, totals } });
+  // What people read, and which events they actually want to attend.
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [topPageRows, eventRows] = await Promise.all([
+    query(
+      `SELECT path, COUNT(*) AS total FROM page_views
+       WHERE created_at >= ? GROUP BY path ORDER BY total DESC LIMIT 8`,
+      [startStr]
+    ),
+    query(
+      `SELECT e.id, e.title, e.slug, e.start_at, e.capacity,
+              (SELECT COUNT(*) FROM event_registrations er WHERE er.event_id = e.id) AS registrations
+       FROM events e
+       WHERE e.status = 'published' AND (e.end_at IS NULL OR e.end_at >= ?)
+       ORDER BY e.start_at ASC LIMIT 8`,
+      [todayStr]
+    ),
+  ]);
+
+  const topPages = topPageRows.map((row) => ({ path: row.path || '/', total: Number(row.total) }));
+  const eventInterest = eventRows.map((row) => ({
+    id: Number(row.id),
+    title: row.title,
+    slug: row.slug,
+    start_at: row.start_at,
+    capacity: row.capacity == null ? null : Number(row.capacity),
+    registrations: Number(row.registrations),
+  }));
+
+  res.json({ success: true, data: { days, series, totals, topPages, eventInterest } });
 });

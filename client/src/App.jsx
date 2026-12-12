@@ -30,6 +30,7 @@ import SponsorPackages from './pages/public/SponsorPackages';
 import PastEditions from './pages/public/PastEditions';
 import TeamFinder from './pages/public/TeamFinder';
 import MemberDirectory from './pages/public/MemberDirectory';
+import Unsubscribe from './pages/public/Unsubscribe';
 
 import ParticipantDashboard from './pages/participant/Dashboard';
 import MyTeam from './pages/participant/MyTeam';
@@ -48,6 +49,8 @@ import AdminJudges from './pages/admin/AdminJudges';
 import AdminLeaderboard from './pages/admin/AdminLeaderboard';
 import AdminAnnouncements from './pages/admin/AdminAnnouncements';
 import AdminMessages from './pages/admin/AdminMessages';
+import AdminFeedback from './pages/admin/AdminFeedback';
+import AdminNewsletter from './pages/admin/AdminNewsletter';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminContent from './pages/admin/AdminContent';
@@ -86,6 +89,7 @@ export default function App() {
           <Route path="past-editions" element={<PastEditions />} />
           <Route path="team-finder" element={<TeamFinder />} />
           <Route path="member-directory" element={<MemberDirectory />} />
+          <Route path="unsubscribe" element={<Unsubscribe />} />
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
@@ -138,6 +142,8 @@ export default function App() {
           <Route path="content" element={<AdminContent />} />
           <Route path="announcements" element={<AdminAnnouncements />} />
           <Route path="messages" element={<AdminMessages />} />
+          <Route path="feedback" element={<AdminFeedback />} />
+          <Route path="newsletter" element={<AdminNewsletter />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>

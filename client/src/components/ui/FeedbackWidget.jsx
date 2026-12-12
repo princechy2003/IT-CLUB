@@ -21,9 +21,10 @@ export default function FeedbackWidget() {
   const handleSubmit = async () => {
     if (!q1 || !q2) return alert('Please answer both questions');
     try {
-      await api.post('/content/feedback', { q1, q2 });
-    } catch (e) {
-      alert('Feedback submitted (offline mode)');
+      await api.post('/content/feedback', { q1, q2, page: window.location.pathname });
+    } catch {
+      alert('Could not send your feedback. Check your connection and try again.');
+      return;
     }
     setThanks(true);
     setTimeout(close, 2000);

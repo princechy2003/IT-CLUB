@@ -128,6 +128,9 @@ const SECTIONS = [
     fields: [
       { key: 'tier', label: 'Package name', placeholder: 'Gold Sponsor' },
       { key: 'price', label: 'Price', placeholder: '₹1,00,000' },
+      { key: 'deadline', label: 'Deadline', placeholder: 'Confirm 14 days before the event' },
+      { key: 'contact', label: 'Contact', placeholder: 'sponsors@kasturicollege.com' },
+      { key: 'note', label: 'Note', as: 'textarea', rows: 2 },
       {
         key: 'benefits',
         label: 'Benefits',
@@ -137,7 +140,7 @@ const SECTIONS = [
       },
     ],
     image: null,
-    empty: { tier: '', price: '', benefits: '', visible: true },
+    empty: { tier: '', price: '', deadline: '', contact: '', note: '', benefits: '', visible: true },
   },
   {
     key: 'wings',

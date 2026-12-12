@@ -102,4 +102,44 @@ export const sendSubmissionEmail = (user, submission, hackathon) =>
     ),
   });
 
+export const sendEventRegistrationEmail = (person, event) =>
+  sendEmail({
+    to: person.email,
+    subject: `You are registered — ${event.title}`,
+    html: layout(
+      'Your seat is booked',
+      `<p>Hi ${person.name.split(' ')[0]},</p>
+       <p>Your registration for <strong>${event.title}</strong> is confirmed.</p>
+       <p><strong>When:</strong> ${new Date(event.start_at).toUTCString()}<br/>
+       <strong>Where:</strong> ${event.venue || 'To be announced'}</p>
+       <p style="color:#5E7D6B">Bring your student ID. Reply to this email if you can no longer attend so we can free the seat.</p>`,
+      { url: `${process.env.CLIENT_URL || 'http://localhost:5173'}/events/${event.slug}`, label: 'View event details' }
+    ),
+    text: `Hi ${person.name},
+
+Your registration for ${event.title} is confirmed.
+When: ${event.start_at}
+Where: ${event.venue || 'To be announced'}`,
+  });
+
+/** Shared shell for newsletter campaigns, with an unsubscribe link. */
+export const newsletterHtml = ({ subject, message, unsubscribeUrl }) =>
+  layout(
+    subject,
+    `<div style="white-space:pre-line">${String(message)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')}</div>
+     <p style="color:#5E7D6B;font-size:12px;margin-top:24px">You get this email because you subscribed on the KITC website.
+     <a href="${unsubscribeUrl}" style="color:#006837">Unsubscribe</a>.</p>`
+  );
+
+export const sendNewsletterEmail = ({ to, subject, message, unsubscribeUrl }) =>
+  sendEmail({
+    to,
+    subject,
+    html: newsletterHtml({ subject, message, unsubscribeUrl }),
+    text: `${message}\n\nUnsubscribe: ${unsubscribeUrl}`,
+  });
+
 export default sendEmail;

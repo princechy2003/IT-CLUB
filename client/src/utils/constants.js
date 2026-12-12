@@ -111,6 +111,8 @@ export const ADMIN_NAV = [
 
   { to: '/admin/users', label: 'Users', icon: 'UserCog', group: 'Community wing' },
   { to: '/admin/messages', label: 'Messages', icon: 'Inbox', group: 'Community wing' },
+  { to: '/admin/feedback', label: 'Feedback', icon: 'MessageSquareHeart', group: 'Community wing' },
+  { to: '/admin/newsletter', label: 'Newsletter', icon: 'Mail', group: 'Community wing' },
 
   { to: '/admin/settings', label: 'Site settings', icon: 'Settings', group: 'Site wing' },
 ];

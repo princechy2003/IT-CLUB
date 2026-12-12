@@ -23,6 +23,7 @@ import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Avatar from '../../components/ui/Avatar';
 import EventCard from '../../components/events/EventCard';
+import Modal from '../../components/ui/Modal';
 import AnnouncementList from '../../components/AnnouncementList';
 import { Section, SectionHeading, Reveal } from '../../components/layout/Section';
 import { CardGridSkeleton, PageLoader } from '../../components/ui/Feedback';
@@ -63,12 +64,12 @@ const FALLBACK_MOMENTS = [
 
 // Event wings — the club's flagship events, each with its own colour, mark and crowd.
 const WING_TONES = {
-  green: { bg: 'from-brand-500/20 via-brand-500/6 to-transparent', badge: 'brand' },
-  navy: { bg: 'from-accent-400/20 via-accent-400/6 to-transparent', badge: 'cyan' },
-  coral: { bg: 'from-red-500/14 via-red-500/4 to-transparent', badge: 'red' },
-  crimson: { bg: 'from-red-500/20 via-red-500/8 to-transparent', badge: 'red' },
-  amber: { bg: 'from-amber-400/20 via-amber-400/6 to-transparent', badge: 'amber' },
-  violet: { bg: 'from-violet-500/20 via-violet-500/5 to-transparent', badge: 'violet' },
+  green: { bg: 'from-brand-500/30 via-brand-500/14 to-brand-500/[0.06]' },
+  navy: { bg: 'from-accent-400/25 via-accent-400/12 to-accent-400/[0.05]' },
+  coral: { bg: 'from-red-500/25 via-red-500/10 to-red-500/[0.04]' },
+  crimson: { bg: 'from-red-500/30 via-red-500/14 to-red-500/[0.05]' },
+  amber: { bg: 'from-amber-400/30 via-amber-400/12 to-amber-400/[0.05]' },
+  violet: { bg: 'from-violet-500/30 via-violet-500/14 to-violet-500/[0.05]' },
 };
 
 const FALLBACK_WINGS = [
@@ -376,6 +377,7 @@ export default function Home() {
   const kickoff = useCountdown(hackathon?.start_at);
   const [events, setEvents] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
+  const [activeMoment, setActiveMoment] = useState(null);
   const [contentLoading, setContentLoading] = useState(true);
   const [spotlight, setSpotlight] = useState(0);
 
@@ -460,43 +462,58 @@ export default function Home() {
             description="KITC runs a family of events through the year — each with its own crowd, its own judges and its own kind of fun. Every wing is organised by students, for students."
             action={<Button to="/events" variant="ghost" size="sm">All events <ArrowRight size={15} /></Button>}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto grid w-full max-w-6xl gap-5 sm:gap-6 lg:grid-cols-2">
             {wings.map((wing, index) => {
               const tone = WING_TONES[wing.tone] || WING_TONES.green;
               return (
-                <Reveal key={`${wing.name}-${index}`} delay={index * 0.05}>
+                <Reveal key={`${wing.name}-${index}`} delay={index * 0.05} className="h-full">
                   <Link
                     to={wing.href || '/events'}
-                    className="group panel panel-hover flex h-full flex-col overflow-hidden"
+                    className="group relative flex h-full min-h-[260px] overflow-hidden rounded-[28px] border border-white/10 bg-ink-900 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand-500/30 hover:shadow-glow"
                   >
-                    <div className={cn('relative h-36 overflow-hidden bg-gradient-to-br', tone.bg)}>
-                      {wing.image_url ? (
-                        <img
-                          src={wing.image_url}
-                          alt={wing.name}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="grid h-full place-items-center">
-                          <img
-                            src={wingLogoFor(wing)}
-                            alt=""
-                            className="h-[86px] w-[86px] object-contain transition duration-500 group-hover:scale-105"
-                            loading="lazy"
-                          />
-                        </span>
-                      )}
-                      <div className="absolute left-3 top-3">
-                        <Badge tone={tone.badge}>{wing.label || 'Event'}</Badge>
-                      </div>
-                    </div>
+                    {wing.image_url ? (
+                      <img
+                        src={wing.image_url}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className={cn('absolute inset-0 bg-gradient-to-br', tone.bg)} aria-hidden="true" />
+                    )}
 
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="font-display text-base font-semibold text-white">{wing.name}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-400">{wing.description}</p>
-                      <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-semibold text-brand-600 transition group-hover:gap-2">
-                        Explore <ArrowUpRight size={14} />
+                    <img
+                      src={wingLogoFor(wing)}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3 top-1/2 hidden h-60 w-60 -translate-y-1/2 object-contain opacity-90 transition duration-700 group-hover:scale-105 sm:block"
+                      loading="lazy"
+                    />
+
+                    <div
+                      className="absolute inset-0 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF]/95 to-[#FFFFFF]/70 sm:via-[#FFFFFF]/80 sm:to-transparent"
+                      aria-hidden="true"
+                    />
+
+                    <div className="relative flex w-full max-w-full flex-col p-6 sm:max-w-[68%] sm:p-7">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-500/15 bg-[#FFFFFF] shadow-panel">
+                          <img src={wingLogoFor(wing)} alt="" className="h-7 w-7 object-contain" loading="lazy" />
+                        </span>
+                        <span className="inline-flex items-center rounded-full border border-brand-500/25 bg-[#FFFFFF]/90 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-600 backdrop-blur">
+                          {wing.label || 'Event'}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-5 font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.35rem]">
+                        {wing.name}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-slate-400">
+                        {wing.description}
+                      </p>
+
+                      <span className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-onbrand shadow-[0_10px_24px_-14px_rgba(0,104,55,0.8)] transition group-hover:gap-3 group-hover:bg-brand-600">
+                        Explore <ArrowRight size={14} />
                       </span>
                     </div>
                   </Link>
@@ -681,7 +698,13 @@ export default function Home() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {moments.slice(0, 6).map((moment, index) => (
               <Reveal key={`${moment.title}-${index}`} delay={index * 0.05}>
-                <figure className="panel panel-hover group h-full overflow-hidden">
+                <figure className="panel panel-hover group relative h-full overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setActiveMoment(moment)}
+                    aria-label={`Open ${moment.title}`}
+                    className="absolute inset-0 z-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                  />
                   <div className="relative h-44 overflow-hidden bg-gradient-to-br from-brand-500/20 via-ink-700 to-accent-500/10">
                     {moment.image_url ? (
                       <img
@@ -705,6 +728,9 @@ export default function Home() {
                       {moment.date && <span className="shrink-0 text-[11px] text-slate-500">{moment.date}</span>}
                     </div>
                     {moment.caption && <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{moment.caption}</p>}
+                    <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-600 transition group-hover:gap-2">
+                      View moment <ArrowUpRight size={13} />
+                    </span>
                   </figcaption>
                 </figure>
               </Reveal>
@@ -766,6 +792,47 @@ export default function Home() {
           </div>
         </Section>
       )}
+
+      {/* Moment detail — every card opens so visitors can read the full story */}
+      <Modal
+        open={Boolean(activeMoment)}
+        onClose={() => setActiveMoment(null)}
+        title={activeMoment?.title || 'Moment'}
+        description={activeMoment?.date || undefined}
+        size="lg"
+      >
+        {activeMoment && (
+          <div className="space-y-4">
+            {activeMoment.image_url ? (
+              <img
+                src={activeMoment.image_url}
+                alt={activeMoment.title}
+                className="max-h-80 w-full rounded-xl border border-white/10 object-cover"
+              />
+            ) : (
+              <div className="grid h-52 place-items-center rounded-xl border border-dashed border-white/10 text-slate-600">
+                <div className="text-center">
+                  <Camera size={32} className="mx-auto" />
+                  <p className="mt-2 text-[11.5px] text-slate-500">No photo added for this moment yet.</p>
+                </div>
+              </div>
+            )}
+            {activeMoment.caption && (
+              <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-300">
+                {activeMoment.caption}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 border-t border-white/[0.07] pt-4">
+              <Button to="/events" variant="secondary" size="sm">
+                Upcoming events
+              </Button>
+              <Button to="/projects" variant="secondary" size="sm">
+                Projects we shipped
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* CTA - moved below hero in original position */}
       <Section className="pt-0">
